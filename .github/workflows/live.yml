@@ -45,7 +45,6 @@ jobs:
           GEONODE_PASSWORD: ${{ secrets.GEONODE_PASSWORD }}
           GEONODE_HOST: ${{ secrets.GEONODE_HOST }}
           GEONODE_PORT_RANGE: ${{ secrets.GEONODE_PORT_RANGE }}
-          PIXIV_PHPSESSID: ${{ secrets.PIXIV_PHPSESSID }}
           RULE34_API_KEY: ${{ secrets.RULE34_API_KEY }}
           RULE34_USER_ID: ${{ secrets.RULE34_USER_ID }}
 
