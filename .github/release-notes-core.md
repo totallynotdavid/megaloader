@@ -1,75 +1,67 @@
-megaloader 0.3.0 is out.
+megaloader 0.4.0 is out.
 
-This is the first core release since 0.2.0, four months ago. It fixes the import
-on Python 3.10 and makes extraction fail loudly when a provider sends something
-unexpected.
+This release comes six weeks after 0.3.0. It is a repair release: four sites
+changed under their plugins, and 0.3.0 no longer downloads from them.
 
-0.2.0 does not import on Python 3.10, although the package declares 3.10 as its
-minimum. `error_policy.py` imported `typing.Never`, which exists only from 3.11.
-It now uses `NoReturn`. I ran `import megaloader` on 3.10.22 against both
-versions: 0.2.0 raises `ImportError`, 0.3.0 imports.
+Bunkr dropped the encrypted CDN URL. The plugin now follows the site's signed
+download flow, and it knows the current domains, `bunkr.cr` and `bunkr.ac` among
+them. Gofile rotated its website-token salt, and its downloads now need the
+account cookie, which each item carries in `DownloadItem.headers`. When the salt
+rotates again, the 401 error names `GOFILE_SALT` and where to find the new
+value. PixelDrain lists and files now come from its JSON API, not from data
+scraped out of the viewer page.
 
-The bigger change is response validation. Providers sometimes answer with valid
-JSON or markup in a shape the plugin did not expect. Before, that produced a
-`KeyError`, a misleading exception, or an empty result that looked like a
-finished extraction. Now the Bunkr, Cyberdrop, Gofile, PixelDrain, Pixiv,
-Rule34, Thothub.to and Thothub.vip plugins check the shape and raise
-`ExtractionError` with `category="protocol"`. Rule34 no longer ends pagination
-when the API returns a non-XML page such as an outage or rate-limit notice. Only
-a parsed page with no posts ends it.
+Rule34 answers every HTML page with a CAPTCHA, so the plugin now reads posts
+only through the API. The API refuses requests without an account. Pass
+`api_key` and `user_id`, or set `RULE34_API_KEY` and `RULE34_USER_ID`. Both
+values are on https://rule34.xxx/index.php?page=account&s=options. Without them
+the plugin raises `ExtractionError` with `category="auth"`. The scraping path it
+replaces already failed for every caller.
 
-Two smaller fixes: the library's `NullHandler` now sits on the `megaloader`
-logger instead of `megaloader.api`, so every module has a safe default, and the
-sdist now holds only the package and readme. The 0.2.0 sdist was 15 MB because
-it carried tests and sample media. The old `MANIFEST.in` did nothing. The rest
-is tests, docs and dependency pins.
+Each plugin class now declares its `name` and `domains`, the registry builds
+itself from them, and the new `megaloader.plugins.PLUGINS` tuple lists every
+plugin. Every registered domain also matches its subdomains; before, only
+`pixiv.net` did. A URL with a port, userinfo or an uppercase host now resolves,
+where 0.3.0 raised `UnsupportedDomainError`.
+
+Four smaller fixes:
+
+- A persistent 429 keeps its `rate_limit` category after retries run out.
+- A filename such as `a..b` is accepted. Only `.` and `..` are rejected.
+- A Thothub title with a slash or backslash now makes a safe filename.
+- Pixiv accepts an empty work list.
+
+The rest is tests, docs, CI, dependency pins and a script that keeps the test
+uploads alive.
 
 ## Breaking changes
 
-`Response.json()` raises `ExtractionError` for a non-JSON body. It used to raise
-`json.JSONDecodeError`, a `ValueError`. Code that caught `ValueError` around a
-fetch must catch `MegaloaderError` instead. `ExtractionError` carries `source`,
-`url`, `http_status` and `category`.
+The Thothub plugins report errors under their registered names. 0.3.0 used the
+lowercase class names. `ExtractionError.source` is now `thothub-to` instead of
+`thothubto`, and `thothub-vip` instead of `thothubvip`. The new values match the
+names `extract(url, plugin=...)` already took.
 
 ```python
-# before (0.2.0)
-try:
-    data = response.json()
-except ValueError:
-    data = None
-
-# after (0.3.0)
-from megaloader.exceptions import MegaloaderError
-
-try:
-    data = response.json()
-except MegaloaderError:
-    data = None
-```
-
-A page the plugin cannot read now raises instead of yielding nothing. For
-example, a PixelDrain page whose viewer data holds no files used to return an
-empty list. It now raises `ExtractionError`. A genuinely empty album, a list
-with an empty `files` array, still yields nothing. Callers that treated "no
-items" as success for such pages now see an error:
-
-```python
-import megaloader as mgl
 from megaloader.exceptions import ExtractionError
 
-try:
-    items = list(mgl.extract(url))
-except ExtractionError as e:
-    print(e.category, e.detail)
+# before (0.3.0)
+def is_thothub(e: ExtractionError) -> bool:
+    return e.source in ("thothubto", "thothubvip")
+
+# after (0.4.0)
+def is_thothub(e: ExtractionError) -> bool:
+    return e.source in ("thothub-to", "thothub-vip")
 ```
 
 ## Known problems
 
-None known.
+Gofile rotates its salt every few months. When it rotates before the next
+release, Gofile extraction fails with a 401. Set `GOFILE_SALT` to the value in
+https://gofile.io/js/wt.obf.js until a release carries it.
 
 ## What to do
 
-Upgrade with `pip install -U megaloader`. If your code calls a plugin and treats
-an empty result or a `ValueError` as "not found", read the breaking changes
-above and test it. Report problems at
-https://github.com/totallynotdavid/megaloader/issues.
+Upgrade with `pip install -U megaloader`. If you use Rule34, set your API
+credentials. If you download items with your own HTTP client, send
+`DownloadItem.headers` with each request; Gofile refuses the download without
+them. Report problems at https://github.com/totallynotdavid/megaloader/issues.

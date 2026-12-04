@@ -11,7 +11,7 @@ authors = [
 ]
 
 dependencies = [
-    "megaloader>=0.3.0",
+    "megaloader>=0.4.0",
     "click>=8.5.1",
     "rich>=15.0.0",
     "requests>=2.34.2",
