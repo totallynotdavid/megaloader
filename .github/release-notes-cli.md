@@ -1,31 +1,40 @@
-megaloader-cli 0.2.2 is out.
+megaloader-cli 0.3.0 is out.
 
-This is a fix release, a few hours after 0.2.1. Upgrade if you want the Windows
-binary, or if you use a binary and run `--version`. If you install with `pip`,
-nothing changes for you.
+This release comes six weeks after 0.2.2. Upgrade now if you download from
+Bunkr, Gofile, PixelDrain or Rule34: the CLI now requires megaloader 0.4.0,
+which repairs those four plugins. 0.2.2 with megaloader 0.3.0 no longer
+downloads from them.
 
-0.2.1 went out without `megaloader-cli-windows.exe`. The release build ran
-PyInstaller from the workspace root, where `uv` could not find it after it
-recreated the environment on Windows, so the job failed and the release had no
-Windows asset. The build task now runs PyInstaller from the CLI package, which
-declares it.
+Rule34 now needs an account. Set `RULE34_API_KEY` and `RULE34_USER_ID` before
+you run the CLI; both values are on
+https://rule34.xxx/index.php?page=account&s=options. Gofile downloads need the
+account cookie that each extracted item carries, and the CLI sends it.
 
-While checking the binaries I found that `megaloader --version` crashed in both
-of them with `RuntimeError: Could not determine the version`. A PyInstaller
-build runs the entry file as a script, so click could not tell which package to
-ask for its version, and the package metadata was not bundled either. The CLI
-now names its package, the build bundles the metadata, and the binary prints
-`megaloader, version 0.2.2`. The release workflow runs `--version` on each
-binary beside `--help`, so this cannot ship broken again.
+`megaloader download` is safer with names it gets from a site:
 
-The release workflow also runs the whole build on pull requests and manual runs
-now, so a broken binary shows up before a tag instead of after it. The rest is
-CI and docs. There are no changes to commands, flags or output, and no breaking
-changes.
+- A collection named `..` or a name with control characters stays inside the
+  output directory. Windows device names such as `con` and `nul` get a `_`
+  prefix.
+- Two files with the same name in one run no longer overwrite each other. The
+  second one is saved as `name (2).ext`.
+- A download writes to a `.part` file and renames it when complete. Before, a
+  run stopped with Ctrl-C left a truncated file that the next run skipped as
+  already downloaded.
+- Square brackets in a file or collection name print as text. Before, Rich read
+  them as markup.
+
+`megaloader plugins` prints one line per plugin, its name and its domains,
+instead of one line per domain. The "Using plugin" line shows the same name,
+`pixeldrain` instead of `PixelDrain`, and it now appears for a URL with a port
+or an uppercase host. The rest is tests and dependency pins.
+
+There are no changes to commands or flags, and `--json` output keeps its shape.
 
 ## Known problems
 
-None known.
+Gofile rotates its website-token salt every few months. When it rotates before
+the next release, Gofile downloads fail with a 401. Set `GOFILE_SALT` to the
+value in https://gofile.io/js/wt.obf.js until a release carries it.
 
 ## What to do
 

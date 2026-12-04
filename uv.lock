@@ -679,7 +679,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "megaloader-cli"
-version = "0.2.2"
+version = "0.3.0"
 source = { editable = "packages/cli" }
 dependencies = [
     { name = "click" },
