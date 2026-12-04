@@ -48,8 +48,41 @@ jobs:
           RULE34_API_KEY: ${{ secrets.RULE34_API_KEY }}
           RULE34_USER_ID: ${{ secrets.RULE34_USER_ID }}
 
+  # Runs gofile's own token script to read its salt. That is third-party code,
+  # so this job has no environment and no secrets.
+  gofile-salt:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+
+      - name: Compare the built-in Gofile salt with gofile.io
+        id: salt
+        run: |
+          set -o pipefail
+          mise run gofile:salt | tee salt.txt
+        continue-on-error: true
+
+      - name: Keep the result for the report
+        if: steps.salt.outcome == 'failure'
+        run: |
+          {
+            echo 'message<<EOF'
+            cat salt.txt
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+          exit 1
+        id: result
+
+    outputs:
+      message: ${{ steps.result.outputs.message }}
+
   report:
-    needs: [keepalive, drift]
+    needs: [keepalive, drift, gofile-salt]
     if: failure()
     runs-on: ubuntu-latest
     permissions:
@@ -66,8 +99,13 @@ jobs:
             github.run_id }}
           KEEPALIVE: ${{ needs.keepalive.result }}
           DRIFT: ${{ needs.drift.result }}
+          SALT: ${{ needs.gofile-salt.result }}
+          SALT_MESSAGE: ${{ needs.gofile-salt.outputs.message }}
         run: |
-          body="keepalive: $KEEPALIVE, drift: $DRIFT. Run: $RUN"
+          body="keepalive: $KEEPALIVE, drift: $DRIFT, gofile-salt: $SALT. Run: $RUN"
+          if [ -n "$SALT_MESSAGE" ]; then
+            body="$body"$'\n\n'"$SALT_MESSAGE"
+          fi
           number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
           if [ -n "$number" ]; then
             gh issue comment "$number" --body "$body"

@@ -107,6 +107,10 @@ run = "uv run --all-packages --extra dev python scripts/fixtures.py ping"
 description = "Publish the samples again to one host and rewrite its links (e.g. mise run fixtures:upload -- pixeldrain)"
 run = "uv run --all-packages --extra dev python scripts/fixtures.py upload"
 
+[tasks."gofile:salt"]
+description = "Check the built-in Gofile salt against the one gofile.io serves; prints the new salt when it rotated"
+run = "uv run --all-packages --extra dev python scripts/gofile_salt.py"
+
 [tasks.proxy-probe]
 description = "Make an ad-hoc request through the rotating proxy (e.g. mise run proxy-probe -- <url> -X POST)"
 run = "uv run --all-packages --extra dev --env-file .env python -m tests.plugins.probe"

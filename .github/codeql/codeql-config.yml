@@ -1,0 +1,10 @@
+name: megaloader CodeQL config
+
+query-filters:
+  # py/log-injection cannot see where a record is formatted. The library logs
+  # user values with %r and leaves output to the application, and the API's
+  # JSON and text formatters both escape line breaks
+  # (apps/api/tests/test_logging.py). Each flagged line was a false positive,
+  # and dismissals reopened whenever a line moved.
+  - exclude:
+      id: py/log-injection
