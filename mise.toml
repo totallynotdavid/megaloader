@@ -71,7 +71,7 @@ run = "uv run --all-packages --extra dev pytest --block-network packages/core/te
 
 [tasks."test:api"]
 description = "Run the API test suite"
-run = "env -u VIRTUAL_ENV uv run pytest --strict-markers"
+run = "env -u VIRTUAL_ENV uv run --extra dev pytest --strict-markers"
 dir = "apps/api"
 
 [tasks."build:core"]
