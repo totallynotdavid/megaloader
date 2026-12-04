@@ -11,10 +11,10 @@ interactions:
       User-Agent:
       - Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
     method: GET
-    uri: https://api.cyberdrop.cr/api/file/info/ntY9Vvkh73rUB
+    uri: https://api.cyberdrop.cr/api/file/info/55CXRgH2VyU5H
   response:
     body:
-      string: '{"name":"sample-image-01-LWQGC9I3.jpg","type":"image/jpeg","size":207558,"slug":"ntY9Vvkh73rUB","thumbnail_url":"https://api.cyberdrop.cr/api/proxy/thumb/ntY9Vvkh73rUB","auth_url":"https://api.cyberdrop.cr/api/file/auth/ntY9Vvkh73rUB"}'
+      string: '{"name":"sample-image-01-aIs2PsxF.jpg","type":"text/plain","size":207558,"slug":"55CXRgH2VyU5H","thumbnail_url":"https://api.cyberdrop.cr/api/proxy/thumb/55CXRgH2VyU5H","auth_url":"https://api.cyberdrop.cr/api/file/auth/55CXRgH2VyU5H"}'
     headers:
       Connection:
       - keep-alive
@@ -23,7 +23,7 @@ interactions:
       Content-Type:
       - application/json; charset=utf-8
       Date:
-      - Sat, 13 Jun 2026 17:26:46 GMT
+      - Fri, 04 Dec 2026 10:02:55 GMT
       Keep-Alive:
       - timeout=60
       Referrer-Policy:
@@ -53,10 +53,10 @@ interactions:
       User-Agent:
       - Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
     method: GET
-    uri: https://api.cyberdrop.cr/api/file/auth/ntY9Vvkh73rUB
+    uri: https://api.cyberdrop.cr/api/file/auth/55CXRgH2VyU5H
   response:
     body:
-      string: '{"url":"https://k1-cd.cdn.gigachad-cdn.ru/api/file/d/ntY9Vvkh73rUB?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3ODE0NTgwMDksImZpbGVTbHVnIjoibnRZOVZ2a2g3M3JVQiJ9.50EbwMkr_HrUtcYnW2pK4YF51G_yvFwKugK-b2sPnfE"}'
+      string: '{"url":"https://cdn.cyberdrop.cr/api/file/d/55CXRgH2VyU5H?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0NjQ5ODUsImZpbGVTbHVnIjoiNTVDWFJnSDJWeVU1SCJ9.faBC-nvQkGlPaF9lL5BClhEMyAgH5mJL5RwP1YTnz_Q"}'
     headers:
       Connection:
       - keep-alive
@@ -65,7 +65,7 @@ interactions:
       Content-Type:
       - application/json; charset=utf-8
       Date:
-      - Sat, 13 Jun 2026 17:26:49 GMT
+      - Fri, 04 Dec 2026 10:03:05 GMT
       Keep-Alive:
       - timeout=60
       Referrer-Policy:
@@ -79,7 +79,7 @@ interactions:
       X-Content-Type-Options:
       - nosniff
       content-length:
-      - '216'
+      - '207'
     status:
       code: 200
       message: OK

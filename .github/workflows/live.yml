@@ -9,7 +9,24 @@ permissions:
   contents: read
 
 jobs:
-  live:
+  # A full download is what keeps Pixeldrain and Gofile from deleting the
+  # sample uploads, so this job runs apart from the drift check: a stale
+  # credential there must not stop the weekly download.
+  keepalive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - run: mise run install
+
+      - name: Download every sample upload
+        run: mise run fixtures:ping
+
+  drift:
     runs-on: ubuntu-latest
     environment: Testing
 
@@ -29,3 +46,32 @@ jobs:
           GEONODE_HOST: ${{ secrets.GEONODE_HOST }}
           GEONODE_PORT_RANGE: ${{ secrets.GEONODE_PORT_RANGE }}
           PIXIV_PHPSESSID: ${{ secrets.PIXIV_PHPSESSID }}
+          RULE34_API_KEY: ${{ secrets.RULE34_API_KEY }}
+          RULE34_USER_ID: ${{ secrets.RULE34_USER_ID }}
+
+  report:
+    needs: [keepalive, drift]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+
+    steps:
+      - name: Open or update the drift issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Live drift check failed
+          RUN:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{
+            github.run_id }}
+          KEEPALIVE: ${{ needs.keepalive.result }}
+          DRIFT: ${{ needs.drift.result }}
+        run: |
+          body="keepalive: $KEEPALIVE, drift: $DRIFT. Run: $RUN"
+          number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body"
+          fi

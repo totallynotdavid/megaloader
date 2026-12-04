@@ -64,9 +64,10 @@ for item in mgl.extract(
 
 ## Rule34
 
-With `api_key` and `user_id` both set, the plugin queries the site's API for tag
-URLs. With either one missing, it reads the listing pages instead. A single post
-URL (with an `id` parameter) never uses the API.
+The plugin reads only the site's API, which refuses requests without a key, so
+both `api_key` and `user_id` are required. Without them it raises an `auth`
+error before any request. Generate a key on
+[the account options page](https://rule34.xxx/index.php?page=account&s=options).
 
 ```python
 for item in mgl.extract(

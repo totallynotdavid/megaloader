@@ -7,6 +7,7 @@ from megaloader import extract
 from megaloader.exceptions import UnsupportedDomainError
 from megaloader.item import DownloadItem
 from megaloader.plugin import BasePlugin
+from megaloader.plugins import get_plugin_for_domain
 
 
 class DummyPlugin(BasePlugin):
@@ -49,10 +50,25 @@ def test_extract_raises_for_unknown_domain_without_override() -> None:
         list(extract("https://unknown.example/path"))
 
 
-_PIXELDRAIN_PAGE = (
-    '<script>window.viewer_data = {"type": "file", '
-    '"api_response": {"id": "abc", "name": "a.txt"}};</script>'
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("host", "name"),
+    [
+        ("app.bunkr.cr", "bunkr"),
+        ("www.gofile.io", "gofile"),
+        ("i.pximg.pixiv.net", "pixiv"),
+        ("BUNKR.SI.", "bunkr"),
+        ("notbunkr.cr", None),
+        ("bunkr.cr.example", None),
+    ],
 )
+def test_a_registered_domain_covers_its_subdomains(host: str, name: str | None) -> None:
+    plugin = get_plugin_for_domain(host)
+
+    assert (plugin.name if plugin else None) == name
+
+
+_PIXELDRAIN_FILE_INFO = '{"id": "abc", "name": "a.txt"}'
 
 
 @pytest.mark.unit
@@ -67,7 +83,9 @@ _PIXELDRAIN_PAGE = (
 def test_extract_resolves_the_plugin_from_the_host_alone(
     requests_mock: req_mock.Mocker, url: str
 ) -> None:
-    requests_mock.get(url, text=_PIXELDRAIN_PAGE)
+    requests_mock.get(
+        "https://pixeldrain.com/api/file/abc/info", text=_PIXELDRAIN_FILE_INFO
+    )
 
     items = list(extract(url))
 

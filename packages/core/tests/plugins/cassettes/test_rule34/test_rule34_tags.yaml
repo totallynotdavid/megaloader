@@ -1,0 +1,85 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+    method: GET
+    uri: https://api.rule34.xxx/index.php?api_key=REDACTED&limit=1000&page=dapi&pid=0&q=index&s=post&tags=blame%21+vest&user_id=REDACTED
+  response:
+    body:
+      string: '<?xml version="1.0" encoding="UTF-8"?><posts count="4" offset="0"><post
+        height="768" score="9" file_url="https://api-cdn.rule34.xxx/images/6321/45fb6a23d01a22e09e203f18b1a33f2c.jpeg"
+        parent_id="" sample_url="https://api-cdn.rule34.xxx/images/6321/45fb6a23d01a22e09e203f18b1a33f2c.jpeg"
+        sample_width="512" sample_height="768" preview_url="https://api-cdn.rule34.xxx/thumbnails/6321/thumbnail_45fb6a23d01a22e09e203f18b1a33f2c.jpg"
+        rating="e" tags="ai_generated blame! breasts cowgirl_position cum dark_hair
+        emotionless female pov sanakan short_hair short_skirt silicone_life small_breasts
+        thin_lips vest white_skin" id="8904642" width="512" change="1747721638" md5="45fb6a23d01a22e09e203f18b1a33f2c"
+        creator_id="3051065" has_children="false" created_at="Tue Oct 31 17:39:08
+        +0100 2023" status="active" source="" has_notes="false" has_comments="false"
+        preview_width="100" preview_height="150"/>
+
+        <post height="768" score="10" file_url="https://api-cdn.rule34.xxx/images/7315/b8b3c531231d6d04c09b20794199dd54.jpeg"
+        parent_id="" sample_url="https://api-cdn.rule34.xxx/images/7315/b8b3c531231d6d04c09b20794199dd54.jpeg"
+        sample_width="512" sample_height="768" preview_url="https://api-cdn.rule34.xxx/thumbnails/7315/thumbnail_b8b3c531231d6d04c09b20794199dd54.jpg"
+        rating="e" tags="ai_generated blame! breasts cowgirl_position cum dark_hair
+        emotionless female pov sanakan short_hair short_skirt silicone_life small_breasts
+        thin_lips vest white_skin" id="8904639" width="512" change="1747721637" md5="b8b3c531231d6d04c09b20794199dd54"
+        creator_id="3051065" has_children="false" created_at="Tue Oct 31 17:38:45
+        +0100 2023" status="active" source="" has_notes="false" has_comments="false"
+        preview_width="100" preview_height="150"/>
+
+        <post height="768" score="11" file_url="https://api-cdn.rule34.xxx/images/7306/14ee5a51a24fea0b9fd07f9c57902797.jpeg"
+        parent_id="" sample_url="https://api-cdn.rule34.xxx/images/7306/14ee5a51a24fea0b9fd07f9c57902797.jpeg"
+        sample_width="512" sample_height="768" preview_url="https://api-cdn.rule34.xxx/thumbnails/7306/thumbnail_14ee5a51a24fea0b9fd07f9c57902797.jpg"
+        rating="e" tags="ai_generated blame! breasts cowgirl_position cum dark_hair
+        emotionless female pov sanakan short_hair short_skirt silicone_life small_breasts
+        thin_lips vest white_skin" id="8904637" width="512" change="1747721637" md5="14ee5a51a24fea0b9fd07f9c57902797"
+        creator_id="3051065" has_children="false" created_at="Tue Oct 31 17:38:25
+        +0100 2023" status="active" source="" has_notes="false" has_comments="false"
+        preview_width="100" preview_height="150"/>
+
+        <post height="512" score="13" file_url="https://api-cdn.rule34.xxx/images/7545/388129c2dc5ebb6d612a3d4d59ba9e0d.jpeg"
+        parent_id="" sample_url="https://api-cdn.rule34.xxx/images/7545/388129c2dc5ebb6d612a3d4d59ba9e0d.jpeg"
+        sample_width="768" sample_height="512" preview_url="https://api-cdn.rule34.xxx/thumbnails/7545/thumbnail_388129c2dc5ebb6d612a3d4d59ba9e0d.jpg"
+        rating="e" tags="ai_generated blame! breasts cowgirl_position cum dark_hair
+        emotionless female pov sanakan short_hair short_skirt silicone_life small_breasts
+        thin_lips vest white_skin" id="8904632" width="768" change="1747721637" md5="388129c2dc5ebb6d612a3d4d59ba9e0d"
+        creator_id="3051065" has_children="false" created_at="Tue Oct 31 17:37:51
+        +0100 2023" status="active" source="" has_notes="false" has_comments="false"
+        preview_width="150" preview_height="100"/>
+
+        </posts>'
+    headers:
+      CF-RAY:
+      - a649eed0fcba9549-LIM
+      Connection:
+      - keep-alive
+      Content-Type:
+      - text/xml;charset=UTF-8
+      Date:
+      - Fri, 04 Dec 2026 09:55:00 GMT
+      Server:
+      - cloudflare
+      Transfer-Encoding:
+      - chunked
+      access-control-allow-origin:
+      - '*'
+      alt-svc:
+      - h3=":443"; ma=86400
+      cf-cache-status:
+      - DYNAMIC
+      content-length:
+      - '3381'
+      vary:
+      - Accept-Encoding
+    status:
+      code: 200
+      message: OK
+version: 1

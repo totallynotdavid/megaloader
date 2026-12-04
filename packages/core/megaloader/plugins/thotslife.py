@@ -45,6 +45,9 @@ def parse_post(page: str) -> tuple[str, list[tuple[str, str]]]:
 class Thotslife(BasePlugin):
     """Extract media from Thotslife posts."""
 
+    name = "thotslife"
+    domains = ("thotslife.com",)
+
     def extract(self, fetch: Fetcher) -> Generator[DownloadItem, None, None]:
         response = fetch(Request(self.url))
         collection_name, media = parse_post(response.text)

@@ -176,23 +176,18 @@ Other fields are described in [Library](library).
 
 ## Register the plugin
 
-Register the class in `packages/core/megaloader/plugins/registry.py`: import it,
-add every domain to `PLUGIN_REGISTRY`, and its name to `PLUGIN_NAME_REGISTRY`.
+Declare the plugin's name and domains on the class. The name is what
+`extract(plugin=...)` takes and the `source` of its errors. A domain also
+matches its subdomains, so `filebox.com` covers `www.filebox.com`.
 
 ```python
-from megaloader.plugins.filebox import FileBox
-
-PLUGIN_REGISTRY = {
-    "filebox.com": FileBox,
-}
-
-PLUGIN_NAME_REGISTRY = {
-    "filebox": FileBox,
-}
+class FileBox(BasePlugin):
+    name = "filebox"
+    domains = ("filebox.com",)
 ```
 
-A platform whose subdomains all belong to the plugin, as with Pixiv, also goes
-in `SUBDOMAIN_SUPPORTED`.
+Then import the class in `packages/core/megaloader/plugins/registry.py` and add
+it to `PLUGINS`.
 
 Then add the platform to [Platforms](platforms) and
 [Plugin options](plugin-options), add tests

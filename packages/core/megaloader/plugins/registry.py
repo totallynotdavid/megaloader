@@ -11,62 +11,35 @@ from megaloader.plugins.thothub_vip import ThothubVIP
 from megaloader.plugins.thotslife import Thotslife
 
 
+PLUGINS: tuple[type[BasePlugin], ...] = (
+    Bunkr,
+    Cyberdrop,
+    Fapello,
+    Gofile,
+    PixelDrain,
+    Pixiv,
+    Rule34,
+    ThothubTO,
+    ThothubVIP,
+    Thotslife,
+)
+
 PLUGIN_REGISTRY: dict[str, type[BasePlugin]] = {
-    "bunkr.si": Bunkr,
-    "bunkr.la": Bunkr,
-    "bunkr.is": Bunkr,
-    "bunkr.ru": Bunkr,
-    "bunkr.su": Bunkr,
-    "bunkr.fi": Bunkr,
-    "bunkr.black": Bunkr,
-    "bunkr.ax": Bunkr,
-    "cyberdrop.cr": Cyberdrop,
-    "cyberdrop.me": Cyberdrop,
-    "cyberdrop.to": Cyberdrop,
-    "fapello.com": Fapello,
-    "gofile.io": Gofile,
-    "pixeldrain.com": PixelDrain,
-    "pixiv.net": Pixiv,
-    "rule34.xxx": Rule34,
-    "thothub.ch": ThothubTO,
-    "thothub.to": ThothubTO,
-    "thothub.vip": ThothubVIP,
-    "thotslife.com": Thotslife,
+    domain: plugin for plugin in PLUGINS for domain in plugin.domains
 }
 
-SUBDOMAIN_SUPPORTED: set[str] = {"pixiv.net"}
-
 PLUGIN_NAME_REGISTRY: dict[str, type[BasePlugin]] = {
-    "bunkr": Bunkr,
-    "cyberdrop": Cyberdrop,
-    "fapello": Fapello,
-    "gofile": Gofile,
-    "pixeldrain": PixelDrain,
-    "pixiv": Pixiv,
-    "rule34": Rule34,
-    "thothub-to": ThothubTO,
-    "thothub-vip": ThothubVIP,
-    "thotslife": Thotslife,
+    plugin.name: plugin for plugin in PLUGINS
 }
 
 
 def get_plugin_for_domain(domain: str) -> type[BasePlugin] | None:
-    """
-    Resolve domain to plugin class.
-
-    Resolution order:
-    1. Exact match in PLUGIN_REGISTRY
-    2. Subdomain match for supported domains
-    """
-    domain = domain.lower().strip()
-
-    if domain in PLUGIN_REGISTRY:
-        return PLUGIN_REGISTRY[domain]
-
-    for base_domain in SUBDOMAIN_SUPPORTED:
-        if domain.endswith(f".{base_domain}") and base_domain in PLUGIN_REGISTRY:
-            return PLUGIN_REGISTRY[base_domain]
-
+    """Resolve a host to its plugin; a registered domain also covers its subdomains."""
+    labels = domain.lower().strip().rstrip(".").split(".")
+    for start in range(len(labels) - 1):
+        plugin = PLUGIN_REGISTRY.get(".".join(labels[start:]))
+        if plugin is not None:
+            return plugin
     return None
 
 

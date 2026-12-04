@@ -2,7 +2,7 @@ from typing import Any
 
 import click
 
-from megaloader.plugins import PLUGIN_REGISTRY
+from megaloader.plugins import PLUGINS
 
 from megaloader_cli.commands import download_command, extract_command
 from megaloader_cli.utils import console, setup_logging
@@ -100,9 +100,9 @@ def list_plugins_cmd() -> None:
     """List all supported websites and domains."""
     console.print("\n[bold]Supported Platforms:[/bold]\n")
 
-    for domain in sorted(PLUGIN_REGISTRY.keys()):
-        plugin = PLUGIN_REGISTRY[domain]
-        console.print(f"  • [cyan]{domain:<20}[/cyan] ({plugin.__name__})")
+    for plugin in PLUGINS:
+        domains = ", ".join(sorted(plugin.domains))
+        console.print(f"  • [cyan]{plugin.name:<12}[/cyan] {domains}")
 
     console.print()
 

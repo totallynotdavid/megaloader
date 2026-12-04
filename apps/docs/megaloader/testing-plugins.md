@@ -75,12 +75,12 @@ def test_pixeldrain_list_images(snapshot: SnapshotAssertion) -> None:
     assert normalize_items(items) == snapshot
 ```
 
-| Path                                                           | Holds                                                                                                           |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `packages/core/tests/test_urls.py`                             | The fixture URLs, one dictionary per platform.                                                                  |
-| `packages/core/tests/plugins/cassettes/test_<plugin>/*.yaml`   | The recorded HTTP exchanges.                                                                                    |
-| `packages/core/tests/plugins/__snapshots__/test_<plugin>.ambr` | The syrupy snapshot of the extracted items.                                                                     |
-| `packages/core/tests/plugins/normalize.py`                     | `normalize_items`, which drops each download URL's query string, so signed CDN parameters do not read as drift. |
+| Path                                                           | Holds                                                                                                               |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `packages/core/tests/test_urls.py`                             | The fixture URLs, one dictionary per platform. The file hosts' links come from `packages/core/sample/uploads.json`. |
+| `packages/core/tests/plugins/cassettes/test_<plugin>/*.yaml`   | The recorded HTTP exchanges.                                                                                        |
+| `packages/core/tests/plugins/__snapshots__/test_<plugin>.ambr` | The syrupy snapshot of the extracted items.                                                                         |
+| `packages/core/tests/plugins/normalize.py`                     | `normalize_items`, which drops each download URL's query string, so signed CDN parameters do not read as drift.     |
 
 Vcr matches a request on method, scheme, host, port, path, query, and body. It
 removes the `Authorization`, `Cookie`, `X-Api-Key`, and `X-Api-Token` request
@@ -94,9 +94,9 @@ hundreds of pages makes a large, brittle cassette. Cover its pagination with a
 
 ## Record a cassette
 
-Recording sends real requests, so it goes through a rotating Geonode proxy that
-gives each test its own exit IP. Put these values in the environment or in
-`.env` at the repository root:
+Recording sends real requests. When these values are in the environment or in
+`.env` at the repository root, each test goes out through its own exit IP on a
+rotating Geonode proxy:
 
 ```bash
 GEONODE_USERNAME=...
@@ -105,7 +105,9 @@ GEONODE_HOST=...
 GEONODE_PORT_RANGE=10000-10100
 ```
 
-A recording run fails when one is missing. Replay never reads them.
+Without them, recording goes out directly and warns once per test. The fixtures
+are small, so a direct run stays under the sites' rate limits. Replay never
+reads them.
 
 Record every plugin and update the snapshots:
 
@@ -138,15 +140,20 @@ debugging a live site. It accepts `-X`, headers, cookies, and `--no-proxy`.
 
 ## Continuous integration
 
-| Workflow   | Runs                                                                                                                                               |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml`   | The offline suite with `--block-network`.                                                                                                          |
-| `live.yml` | A weekly run that re-records the plugin cassettes against the live sites without updating snapshots. A snapshot mismatch means a platform changed. |
+| Workflow   | Runs                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ci.yml`   | The offline suite with `--block-network`.                                                                                                                                            |
+| `live.yml` | A weekly run that downloads every sample upload and re-records the plugin cassettes against the live sites without updating snapshots. A snapshot mismatch means a platform changed. |
 
 `ci.yml` runs on every push and pull request. A stale or missing cassette fails
 there instead of reaching a live site. `live.yml` runs on a schedule or when you
 start it by hand. It never runs on a pull request, so a failure tells the
-maintainers without blocking one. It runs `mise run test:live`, which compares
-the re-recorded items with the committed snapshots without updating them. When
-it fails, run `mise run test-record` locally to refresh the fixtures and review
-the snapshot diff.
+maintainers without blocking one. Its `keepalive` job runs
+`mise run fixtures:ping`, whose full downloads stop Pixeldrain and Gofile from
+deleting the sample uploads. Its `drift` job runs `mise run test:live`, which
+compares the re-recorded items with the committed snapshots without updating
+them. When either job fails, the run opens an issue titled "Live drift check
+failed", or comments on the open one. A failed ping means a host lost the
+uploads: publish them again with `mise run fixtures:upload` (see
+`scripts/readme.md`). A failed drift check means a site changed: run
+`mise run test-record` locally and review the snapshot diff.

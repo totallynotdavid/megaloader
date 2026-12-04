@@ -53,18 +53,21 @@ Each item is a dataclass:
 or when `filename` contains `/`, `\`, or `..`.
 
 Some platforms reject downloads that lack a `Referer`. Send `item.headers` with
-every download request. Bunkr, for example, returns:
+every download request. Pixiv, for example, returns:
 
 ```python
 DownloadItem(
-    download_url="https://c1mp-b.cdn.cr/3e48b142-bc3b-4b8d-bbc9-db9f891687d3.jpg?n=sample-image-06.jpg",
-    filename="sample-image-06.jpg",
-    collection_name=None,
-    source_id="55418273",
-    headers={"Referer": "https://get.bunkrr.su/"},
+    download_url="https://i.pximg.net/img-original/img/2015/07/13/20/39/35/51400046_p0.jpg",
+    filename="51400046_p0.jpg",
+    collection_name="錢憶_51400046",
+    source_id=None,
+    headers={"Referer": "https://www.pixiv.net/artworks/51400046"},
     size_bytes=None,
 )
 ```
+
+Some download URLs expire. Bunkr's carry a signature that lasts a few hours, so
+download its items soon after extraction.
 
 ## Filter items
 

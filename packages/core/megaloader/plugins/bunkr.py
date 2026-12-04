@@ -1,14 +1,11 @@
-import base64
-import binascii
 import html
 import logging
-import math
 import re
 
 from collections.abc import Generator
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import quote, urljoin, urlparse
+from urllib.parse import urlencode, urljoin, urlparse
 
 from megaloader.error_policy import raise_extraction_error
 from megaloader.fetcher import Fetcher, Request
@@ -98,58 +95,87 @@ def parse_filename(page: str) -> str | None:
     return None
 
 
-def decrypt_direct_url(payload: Any, filename: str, api_url: str) -> str:
-    """Decrypt the CDN URL from Bunkr's API payload.
-
-    The API returns a base64 blob XORed with a key that rotates hourly, derived
-    from the payload timestamp. Decryption is symmetric, so a recorded payload
-    replays deterministically.
-    """
-    if (
-        not isinstance(payload, dict)
-        or not isinstance(payload.get("timestamp"), int | float)
-        or not isinstance(payload.get("url"), str)
-        or not payload["url"]
+def _string_fields(payload: Any, fields: tuple[str, ...], api_url: str) -> list[str]:
+    """Return the named non-empty string fields of a JSON object, in order."""
+    if not isinstance(payload, dict) or not all(
+        isinstance(payload.get(f), str) and payload[f] for f in fields
     ):
         raise_extraction_error(
-            "Unexpected API response: missing url or timestamp",
+            f"Unexpected API response: expected {', '.join(fields)}",
             source="bunkr",
             url=api_url,
             category="protocol",
         )
+    return [payload[f] for f in fields]
 
-    key = f"SECRET_KEY_{math.floor(payload['timestamp'] / 3600)}".encode()
 
-    try:
-        encrypted = base64.b64decode(payload["url"])
-        decrypted = bytes(byte ^ key[i % len(key)] for i, byte in enumerate(encrypted))
-        direct_url = decrypted.decode("utf-8")
-    except (binascii.Error, UnicodeDecodeError) as e:
+def parse_media(payload: Any, api_url: str) -> tuple[str, str, str | None]:
+    """Read the CDN host, the storage path and the uploaded filename.
+
+    The download page's API answers {"mediafiles", "path", "original"}.
+    """
+    host, path = _string_fields(payload, ("mediafiles", "path"), api_url)
+    if not host.startswith(("http://", "https://")) or not path.startswith("/"):
         raise_extraction_error(
-            "Could not decrypt the CDN URL from the API response",
+            "API response holds no CDN URL",
             source="bunkr",
             url=api_url,
             category="protocol",
-            cause=e,
         )
+    original = payload.get("original")
+    return host, path, original if isinstance(original, str) and original else None
 
-    # XOR never fails on a wrong key, it yields garbage, so the only way to
-    # notice a re-keyed API is that the result is not a URL.
-    if not direct_url.startswith(("http://", "https://")):
+
+def signed_url(
+    host: str, path: str, filename: str, signature: Any, sign_url: str
+) -> str:
+    """Build the CDN URL the sign service authorises; the CDN refuses it unsigned."""
+    if not isinstance(signature, dict) or not isinstance(signature.get("ex"), int):
         raise_extraction_error(
-            "Decrypted CDN URL is not an HTTP URL",
+            "Unexpected sign response: expected token and ex",
             source="bunkr",
-            url=api_url,
+            url=sign_url,
             category="protocol",
         )
-
-    return f"{direct_url}?n={quote(filename)}"
+    (token,) = _string_fields(signature, ("token",), sign_url)
+    query = urlencode({"n": filename, "token": token, "ex": signature["ex"]})
+    return f"{host}{path}?{query}"
 
 
 class Bunkr(BasePlugin):
     """Extract files from Bunkr albums and individual file pages."""
 
-    API_BASE = "https://apidl.bunkr.ru/api/_001_v2"
+    name = "bunkr"
+    # Bunkr moves between TLDs; dead ones stay so old links still resolve here.
+    domains = (
+        "bunkr.ac",
+        "bunkr.ax",
+        "bunkr.black",
+        "bunkr.ci",
+        "bunkr.cr",
+        "bunkr.fi",
+        "bunkr.is",
+        "bunkr.la",
+        "bunkr.media",
+        "bunkr.ph",
+        "bunkr.pk",
+        "bunkr.ps",
+        "bunkr.red",
+        "bunkr.ru",
+        "bunkr.si",
+        "bunkr.site",
+        "bunkr.sk",
+        "bunkr.su",
+        "bunkr.ws",
+        "bunkrr.org",
+        "bunkrrr.org",
+        "bunkrrr.si",
+    )
+
+    # The download page's own origin serves the file API; this host signs for
+    # every CDN node.
+    MEDIA_API_PATH = "/api/_001_v2"
+    SIGN_URL = "https://glb-apisign.cdn.cr/sign"
 
     def extract(self, fetch: Fetcher) -> Generator[DownloadItem, None, None]:
         target = parse_target(self.url)
@@ -183,17 +209,17 @@ class Bunkr(BasePlugin):
 
         download_page_url = parse_download_page_url(response.text, file_url)
         file_id = parse_file_id(download_page_url, file_url)
-        filename = parse_filename(response.text) or f"bunkr_file_{file_id}"
-        direct_url = self._fetch_direct_url(fetch, file_id, filename)
 
+        api_url = urljoin(download_page_url, self.MEDIA_API_PATH)
+        media = fetch(Request(api_url, method="POST", json={"id": file_id}))
+        host, path, original = parse_media(media.json(), api_url)
+        filename = original or parse_filename(response.text) or f"bunkr_file_{file_id}"
+
+        signature = fetch(Request(self.SIGN_URL, params={"path": path}))
         yield DownloadItem(
-            download_url=direct_url,
+            download_url=signed_url(
+                host, path, filename, signature.json(), self.SIGN_URL
+            ),
             filename=filename,
             source_id=file_id,
-            headers={"Referer": "https://get.bunkrr.su/"},
         )
-
-    def _fetch_direct_url(self, fetch: Fetcher, file_id: str, filename: str) -> str:
-        """Resolve the direct CDN URL via Bunkr's API."""
-        response = fetch(Request(self.API_BASE, method="POST", json={"id": file_id}))
-        return decrypt_direct_url(response.json(), filename, self.API_BASE)

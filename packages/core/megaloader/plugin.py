@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Generator
-from typing import Any
+from typing import Any, ClassVar
 
 from megaloader.fetcher import Fetcher, SessionConfig
 from megaloader.item import DownloadItem
@@ -20,7 +20,20 @@ class BasePlugin(ABC):
 
     Subclasses override session_config() to declare site headers and auth
     cookies the fetcher should apply.
+
+    A registered plugin declares `name`, the value of `extract(plugin=...)` and
+    of error `source`, and `domains`, which also match their subdomains. A
+    plugin class passed straight to `extract` needs neither; its name defaults
+    to the lowercase class name.
     """
+
+    name: ClassVar[str]
+    domains: ClassVar[tuple[str, ...]] = ()
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        if "name" not in cls.__dict__:
+            cls.name = cls.__name__.lower()
 
     def __init__(self, url: str, **options: Any) -> None:
         if not url.strip():
@@ -32,8 +45,8 @@ class BasePlugin(ABC):
 
     @property
     def source(self) -> str:
-        """Lowercase plugin name used to tag extraction errors."""
-        return type(self).__name__.lower()
+        """Plugin name used to tag extraction errors."""
+        return self.name
 
     def session_config(self) -> SessionConfig:
         """Override to declare site headers and auth cookies for the fetcher."""

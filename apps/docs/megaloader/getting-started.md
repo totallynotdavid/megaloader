@@ -18,7 +18,7 @@ List what a link holds without downloading anything:
 
 ```console
 $ megaloader extract https://bunkr.si/a/xYKtNmBx
-✓ Using plugin: Bunkr
+✓ Using plugin: bunkr
 Extracting metadata... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Found 6 files:

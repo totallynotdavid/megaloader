@@ -14,8 +14,8 @@ Megaloader finds the downloadable files behind a hosting-site link. Read
   argument of `extract()`.
 - Raise plugin failures with `raise_extraction_error` or
   `build_extraction_error` from `megaloader.error_policy`.
-- Register a new plugin in both `PLUGIN_REGISTRY` and `PLUGIN_NAME_REGISTRY` in
-  `packages/core/megaloader/plugins/registry.py`.
+- A plugin class declares its `name` and `domains`. Register it by adding the
+  class to `PLUGINS` in `packages/core/megaloader/plugins/registry.py`.
 - A new plugin comes with entries in `packages/core/tests/test_urls.py`, a
   `packages/core/tests/plugins/test_<plugin>.py` module, and rows in
   `apps/docs/megaloader/platforms.md` and

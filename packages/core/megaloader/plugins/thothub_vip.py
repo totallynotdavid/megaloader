@@ -81,7 +81,7 @@ def parse_video_metadata(page: str, video_url: str) -> tuple[str, str]:
     if not script:
         raise_extraction_error(
             f"No video metadata found: {video_url}",
-            source="thothubvip",
+            source="thothub-vip",
             url=video_url,
             category="protocol",
         )
@@ -91,7 +91,7 @@ def parse_video_metadata(page: str, video_url: str) -> tuple[str, str]:
     except ValueError as e:
         raise_extraction_error(
             f"Malformed ld+json video metadata: {video_url}",
-            source="thothubvip",
+            source="thothub-vip",
             url=video_url,
             category="protocol",
             cause=e,
@@ -102,7 +102,7 @@ def parse_video_metadata(page: str, video_url: str) -> tuple[str, str]:
     if not (isinstance(url, str) and url):
         raise_extraction_error(
             f"No contentUrl in video metadata: {video_url}",
-            source="thothubvip",
+            source="thothub-vip",
             url=video_url,
             category="protocol",
         )
@@ -130,6 +130,9 @@ def parse_album(page: str, album_url: str) -> tuple[str, list[tuple[str, str]]]:
 
 class ThothubVIP(BasePlugin):
     """Extract content from Thothub.vip."""
+
+    name = "thothub-vip"
+    domains = ("thothub.vip",)
 
     def extract(self, fetch: Fetcher) -> Generator[DownloadItem, None, None]:
         target = parse_target(self.url)

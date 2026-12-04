@@ -8,6 +8,7 @@ from collections.abc import Generator
 from typing import Any
 
 from megaloader.error_policy import raise_extraction_error, raise_for_api_status
+from megaloader.exceptions import ExtractionError
 from megaloader.fetcher import Fetcher, Request, SessionConfig
 from megaloader.item import DownloadItem
 from megaloader.plugin import BasePlugin
@@ -19,10 +20,10 @@ _token_cache: dict[str, str] = {}
 
 # gofile signs every /contents call with a website token: sha256 over the user
 # agent, language, account token, a 4-hour time bucket, and a rotating salt that
-# gofile ships (obfuscated) in https://gofile.io/dist/js/wt.obf.js. The salt
-# changes every few months; override it with GOFILE_SALT when a recording run
-# starts returning error-notPremium, which is the symptom of a stale salt.
-_WEBSITE_TOKEN_SALT = os.getenv("GOFILE_SALT") or "9844d94d963d30"
+# gofile ships (obfuscated) in https://gofile.io/js/wt.obf.js. The salt changes
+# every few months. A stale salt makes /contents answer 401 error-notPremium;
+# GOFILE_SALT overrides the built-in value until a release carries the new one.
+_WEBSITE_TOKEN_SALT = os.getenv("GOFILE_SALT") or "12af056dacea0b"
 _TIME_BUCKET_SECONDS = 14400
 _BROWSER_LANG = "en-US"
 # The website token hashes this exact user agent, so the request must send the
@@ -60,6 +61,9 @@ def website_token(api_token: str) -> str:
 class Gofile(BasePlugin):
     """Extract files from Gofile folders."""
 
+    name = "gofile"
+    domains = ("gofile.io",)
+
     API_BASE = "https://api.gofile.io"
 
     def __init__(self, url: str, **options: Any) -> None:
@@ -86,19 +90,31 @@ class Gofile(BasePlugin):
             params["password"] = self.password_hash
             logger.debug("Using password protection")
 
-        response = fetch(
-            Request(
-                api_url,
-                params=params,
-                headers={
-                    "Authorization": f"Bearer {api_token}",
-                    "X-Website-Token": website_token(api_token),
-                    "X-BL": _BROWSER_LANG,
-                    "Origin": "https://gofile.io",
-                    "Referer": "https://gofile.io/",
-                },
-            )
+        request = Request(
+            api_url,
+            params=params,
+            headers={
+                "Authorization": f"Bearer {api_token}",
+                "X-Website-Token": website_token(api_token),
+                "X-BL": _BROWSER_LANG,
+                "Origin": "https://gofile.io",
+                "Referer": "https://gofile.io/",
+            },
         )
+        try:
+            response = fetch(request)
+        except ExtractionError as e:
+            if e.http_status != 401:
+                raise
+            raise_extraction_error(
+                f"{e.detail}: gofile rejected the website token. Its salt has "
+                "likely rotated; set GOFILE_SALT to the value in "
+                "https://gofile.io/js/wt.obf.js, or check GOFILE_TOKEN",
+                source=self.source,
+                url=api_url,
+                http_status=401,
+                cause=e,
+            )
 
         data = self._require_mapping(response.json(), "response", api_url)
         content = data.get("data")
@@ -147,6 +163,9 @@ class Gofile(BasePlugin):
                 source_id=file_data["id"],
                 collection_name=collection_name,
                 size_bytes=file_data.get("size"),
+                # The file servers answer the site's HTML page, with status
+                # 200, to a download without the account cookie.
+                headers={"Cookie": f"accountToken={api_token}"},
             )
 
     def _require_mapping(self, value: Any, what: str, api_url: str) -> dict[str, Any]:

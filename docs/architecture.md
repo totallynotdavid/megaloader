@@ -47,9 +47,11 @@ the `Fetcher` passed to them. `RequestsFetcher` is the production implementation
 that owns the session, timeout, retries, headers, and request failures. Tests
 can provide a fetcher backed by recorded or hand-written responses.
 
-`plugins/registry.py` holds the domain and plugin-name registries, plus the
-subdomain rules. The CLI's `plugins` command and the API's domain check use
-these registries. `extract()` preserves expected extraction errors and wraps
+Each plugin class declares its `name` and `domains`. `plugins/registry.py` lists
+the classes in `PLUGINS` and derives the domain and name lookups from them. A
+registered domain also matches its subdomains. The plugin's `name` is the
+`source` on its errors. The CLI's `plugins` command and the API's domain check
+use these lookups. `extract()` preserves expected extraction errors and wraps
 unexpected plugin exceptions as `ExtractionError(category="unknown")`.
 
 `error_policy.py` builds `ExtractionError` values and assigns their categories.

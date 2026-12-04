@@ -11,12 +11,13 @@ model traversal fans out into many independent page requests that spread across
 IPs to dodge per-IP rate limits, while a single auth flow (gofile token, pixiv
 session) stays pinned to one IP so its session state stays valid.
 
-When a recording mode is active the proxy is mandatory: missing credentials
-fail the run rather than silently hammering bare egress, which the target sites
-block.
+Without proxy credentials a recording run goes out directly and warns once.
+The proxy spreads load across IPs; the fixtures are small enough to record
+without it, and a paid proxy must not be the gate on refreshing them.
 """
 
 import os
+import warnings
 
 from collections.abc import Iterator
 
@@ -59,7 +60,12 @@ def _rotating_proxy(request: pytest.FixtureRequest) -> Iterator[None]:
 
     creds = credentials()
     if missing := missing_creds(creds):
-        pytest.fail(f"recording requires proxy credentials, missing: {missing}")
+        warnings.warn(
+            f"recording without the proxy, missing: {', '.join(missing)}",
+            stacklevel=1,
+        )
+        yield
+        return
 
     proxy = proxy_url(creds)
     saved = {var: os.environ.get(var) for var in _PROXY_ENV_VARS}

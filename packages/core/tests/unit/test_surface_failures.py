@@ -1,6 +1,5 @@
 """Provider responses with invalid shapes must raise extraction errors."""
 
-import base64
 import json
 
 from collections.abc import Mapping
@@ -8,6 +7,7 @@ from collections.abc import Mapping
 import pytest
 import requests
 
+from megaloader.error_policy import build_extraction_error
 from megaloader.exceptions import ExtractionError
 from megaloader.fetcher import Request, RequestsFetcher, Response
 from megaloader.plugin import BasePlugin
@@ -106,69 +106,124 @@ def test_rule34_api_empty_page_ends_pagination() -> None:
     assert list(_rule34_api().extract(fake_fetcher(routes))) == []
 
 
-_BUNKR_FILE = "https://bunkr.si/f/abc"
-_BUNKR_API = Bunkr.API_BASE
-_BUNKR_PAGE = (
-    '<meta property="og:title" content="clip.mp4">'
-    '<a class="btn btn-main" href="https://get.bunkrr.su/file/123">Download</a>'
-)
+@pytest.mark.unit
+def test_rule34_without_credentials_raises_before_any_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("RULE34_API_KEY", raising=False)
+    monkeypatch.delenv("RULE34_USER_ID", raising=False)
 
+    with pytest.raises(ExtractionError) as excinfo:
+        _run(Rule34(_RULE34_LISTING), {})
 
-def _bunkr_routes(api_body: str) -> dict[str, str]:
-    return {_BUNKR_FILE: _BUNKR_PAGE, _BUNKR_API: api_body}
-
-
-def _bunkr_blob(plaintext: bytes, timestamp: int) -> str:
-    key = f"SECRET_KEY_{timestamp // 3600}".encode()
-    xored = bytes(b ^ key[i % len(key)] for i, b in enumerate(plaintext))
-    return base64.b64encode(xored).decode()
+    assert excinfo.value.category == "auth"
+    assert "RULE34_API_KEY" in excinfo.value.detail
 
 
 @pytest.mark.unit
-def test_bunkr_decrypts_valid_payload() -> None:
-    payload = {
-        "timestamp": 1700000000,
-        "url": _bunkr_blob(b"https://cdn.bunkr.ru/clip.mp4", 1700000000),
+def test_rule34_single_post_reads_one_api_page() -> None:
+    requests_seen: list[Request] = []
+    body = '<posts count="1"><post id="7" file_url="https://img.rule34.xxx/a.jpg"/></posts>'
+
+    def fetch(request: Request) -> Response:
+        requests_seen.append(request)
+        return Response(request.url, 200, body, body.encode())
+
+    plugin = Rule34(
+        "https://rule34.xxx/index.php?page=post&s=view&id=7", api_key="k", user_id="1"
+    )
+    items = list(plugin.extract(fetch))
+
+    assert [(i.source_id, i.collection_name) for i in items] == [("7", "post_7")]
+    assert len(requests_seen) == 1
+    assert requests_seen[0].params is not None
+    assert requests_seen[0].params["id"] == "7"
+
+
+_BUNKR_FILE = "https://bunkr.si/f/abc"
+_BUNKR_MEDIA_API = "https://dl.bunkr.cr/api/_001_v2"
+_BUNKR_PAGE = (
+    '<meta property="og:title" content="Clip title">'
+    '<a class="btn btn-main" href="https://dl.bunkr.cr/file/123">Download</a>'
+)
+_BUNKR_MEDIA = {
+    "mediafiles": "https://c1.cdn.cr",
+    "path": "/storage/media/u.mp4",
+    "original": "clip one.mp4",
+}
+_BUNKR_SIGNATURE = {"token": "t0k", "ex": 1796383915}
+
+
+def _bunkr_routes(media: object, signature: object) -> dict[str, str]:
+    return {
+        _BUNKR_FILE: _BUNKR_PAGE,
+        _BUNKR_MEDIA_API: json.dumps(media),
+        Bunkr.SIGN_URL: json.dumps(signature),
     }
 
-    items = list(
-        Bunkr(_BUNKR_FILE).extract(fake_fetcher(_bunkr_routes(json.dumps(payload))))
-    )
 
-    assert [item.download_url for item in items] == [
-        "https://cdn.bunkr.ru/clip.mp4?n=clip.mp4"
+@pytest.mark.unit
+def test_bunkr_signs_the_storage_path() -> None:
+    routes = _bunkr_routes(_BUNKR_MEDIA, _BUNKR_SIGNATURE)
+
+    items = list(Bunkr(_BUNKR_FILE).extract(fake_fetcher(routes)))
+
+    assert [(i.download_url, i.filename, i.headers) for i in items] == [
+        (
+            "https://c1.cdn.cr/storage/media/u.mp4"
+            "?n=clip+one.mp4&token=t0k&ex=1796383915",
+            "clip one.mp4",
+            {},
+        )
     ]
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize(
-    "body",
-    [
-        '{"url": "abcd"}',
-        '{"timestamp": 1700000000}',
-        '{"timestamp": 1700000000, "url": ""}',
-        '{"timestamp": "soon", "url": "abcd"}',
-        '["not", "a", "mapping"]',
-        '{"timestamp": 1700000000, "url": "***not base64***"}',
-    ],
-)
-def test_bunkr_incomplete_api_payload_raises(body: str) -> None:
-    with pytest.raises(ExtractionError) as excinfo:
-        _run(Bunkr(_BUNKR_FILE), _bunkr_routes(body))
+def test_bunkr_without_original_name_uses_page_title() -> None:
+    media = {k: v for k, v in _BUNKR_MEDIA.items() if k != "original"}
 
-    assert excinfo.value.category == "protocol"
-    assert excinfo.value.source == "bunkr"
+    items = list(
+        Bunkr(_BUNKR_FILE).extract(fake_fetcher(_bunkr_routes(media, _BUNKR_SIGNATURE)))
+    )
+
+    assert [i.filename for i in items] == ["Clip title"]
 
 
 @pytest.mark.unit
-def test_bunkr_blob_that_decrypts_to_non_url_raises() -> None:
-    payload = {
-        "timestamp": 1700000000,
-        "url": _bunkr_blob(b"definitely not a url", 1700000000),
-    }
+@pytest.mark.parametrize(
+    "media",
+    [
+        {"path": "/storage/media/u.mp4"},
+        {"mediafiles": "https://c1.cdn.cr"},
+        {"mediafiles": "", "path": "/storage/media/u.mp4"},
+        {"mediafiles": "c1.cdn.cr", "path": "/storage/media/u.mp4"},
+        ["not", "a", "mapping"],
+    ],
+)
+def test_bunkr_incomplete_media_payload_raises(media: object) -> None:
+    with pytest.raises(ExtractionError) as excinfo:
+        _run(Bunkr(_BUNKR_FILE), _bunkr_routes(media, _BUNKR_SIGNATURE))
 
-    with pytest.raises(ExtractionError, match="not an HTTP URL"):
-        _run(Bunkr(_BUNKR_FILE), _bunkr_routes(json.dumps(payload)))
+    assert excinfo.value.category == "protocol"
+    assert excinfo.value.url == _BUNKR_MEDIA_API
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "signature",
+    [
+        {"token": "t0k"},
+        {"ex": 1796383915},
+        {"token": "", "ex": 1},
+        {"token": "t", "ex": "soon"},
+    ],
+)
+def test_bunkr_incomplete_signature_raises(signature: object) -> None:
+    with pytest.raises(ExtractionError) as excinfo:
+        _run(Bunkr(_BUNKR_FILE), _bunkr_routes(_BUNKR_MEDIA, signature))
+
+    assert excinfo.value.category == "protocol"
+    assert excinfo.value.url == Bunkr.SIGN_URL
 
 
 _GOFILE_ACCOUNTS = "https://api.gofile.io/accounts"
@@ -265,6 +320,33 @@ def test_gofile_child_entry_without_type_raises(
 
 
 @pytest.mark.unit
+def test_gofile_items_carry_the_account_cookie(gofile_guest: None) -> None:
+    child = {"type": "file", "id": "1", "name": "a.mp4", "link": "https://x/a.mp4"}
+
+    plugin = Gofile("https://gofile.io/d/abc123")
+    (item,) = plugin.extract(fake_fetcher(_gofile_contents(child)))
+
+    assert item.headers == {"Cookie": "accountToken=t"}
+
+
+@pytest.mark.unit
+def test_gofile_rejected_website_token_names_the_salt(gofile_guest: None) -> None:
+    rejected = build_extraction_error(
+        "gofile request failed (401)", source="gofile", http_status=401
+    )
+    routes = {
+        _GOFILE_ACCOUNTS: '{"status": "ok", "data": {"token": "t"}}',
+        _GOFILE_CONTENTS: rejected,
+    }
+
+    with pytest.raises(ExtractionError) as excinfo:
+        list(Gofile("https://gofile.io/d/abc123").extract(fake_fetcher(routes)))
+
+    assert excinfo.value.category == "auth"
+    assert "GOFILE_SALT" in excinfo.value.detail
+
+
+@pytest.mark.unit
 def test_gofile_empty_children_is_an_empty_folder(gofile_guest: None) -> None:
     body = {"status": "ok", "data": {"name": "folder", "children": {}}}
 
@@ -309,17 +391,16 @@ def test_gofile_folder_entries_are_not_validated_as_files(gofile_guest: None) ->
     )
 
 
-_PIXELDRAIN = "https://pixeldrain.com/l/abc123"
-
-
-def _pixeldrain_page(viewer_data: str) -> dict[str, str]:
-    return {_PIXELDRAIN: f"<script>window.viewer_data = {viewer_data};</script>"}
+_PIXELDRAIN_LIST = "https://pixeldrain.com/l/abc123"
+_PIXELDRAIN_LIST_API = "https://pixeldrain.com/api/list/abc123"
+_PIXELDRAIN_FILE = "https://pixeldrain.com/u/xyz789"
+_PIXELDRAIN_FILE_API = "https://pixeldrain.com/api/file/xyz789/info"
 
 
 @pytest.mark.unit
-def test_pixeldrain_malformed_viewer_data_raises() -> None:
+def test_pixeldrain_list_that_is_not_json_raises() -> None:
     with pytest.raises(ExtractionError) as excinfo:
-        _run(PixelDrain(_PIXELDRAIN), _pixeldrain_page("{not json}"))
+        _run(PixelDrain(_PIXELDRAIN_LIST), {_PIXELDRAIN_LIST_API: "<html>"})
 
     assert excinfo.value.category == "protocol"
     assert isinstance(excinfo.value.cause, ValueError)
@@ -327,46 +408,69 @@ def test_pixeldrain_malformed_viewer_data_raises() -> None:
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    "viewer_data",
+    "payload",
     [
-        '{"type": "list", "api_response": {}}',
-        '{"type": "list", "api_response": {"files": [{"name": "a.jpg"}]}}',
-        '{"type": "list", "api_response": {"files": [{"id": "a"}]}}',
-        '{"type": "file", "api_response": {"name": "a.jpg"}}',
-        '{"type": "file", "api_response": {"id": "a"}}',
-        '{"type": "list", "api_response": {"files": {}}}',
-        '{"type": "list", "api_response": {"files": "a.jpg"}}',
-        '{"type": "list", "api_response": {"files": null}}',
-        '{"type": "list", "api_response": {"files": ["a.jpg"]}}',
-        '{"type": "list", "api_response": {"files": [null]}}',
-        '{"type": "list", "api_response": {"files": [[]]}}',
-        '{"type": "list", "api_response": "oops"}',
-        '{"type": "list", "api_response": null}',
+        {},
+        {"files": {}},
+        {"files": "a.jpg"},
+        {"files": None},
+        {"files": ["a.jpg"]},
+        {"files": [None]},
+        {"files": [{"name": "a.jpg"}]},
+        {"files": [{"id": "a"}]},
+        [],
+        "oops",
     ],
 )
-def test_pixeldrain_changed_viewer_data_raises(viewer_data: str) -> None:
+def test_pixeldrain_changed_list_response_raises(payload: object) -> None:
+    routes = {_PIXELDRAIN_LIST_API: json.dumps(payload)}
+
     with pytest.raises(ExtractionError) as excinfo:
-        _run(PixelDrain(_PIXELDRAIN), _pixeldrain_page(viewer_data))
+        _run(PixelDrain(_PIXELDRAIN_LIST), routes)
 
     assert excinfo.value.category == "protocol"
 
 
 @pytest.mark.unit
-def test_pixeldrain_filename_may_contain_the_viewer_data_terminator() -> None:
-    routes = _pixeldrain_page(
-        '{"type": "list", "api_response": {"files": [{"id": "a", "name": "x};y.txt"}]}}'
-    )
+@pytest.mark.parametrize("payload", [{}, {"name": "a.jpg"}, {"id": "a"}, []])
+def test_pixeldrain_changed_file_info_raises(payload: object) -> None:
+    routes = {_PIXELDRAIN_FILE_API: json.dumps(payload)}
 
-    items = list(PixelDrain(_PIXELDRAIN).extract(fake_fetcher(routes)))
+    with pytest.raises(ExtractionError) as excinfo:
+        _run(PixelDrain(_PIXELDRAIN_FILE), routes)
 
-    assert [item.filename for item in items] == ["x};y.txt"]
+    assert excinfo.value.category == "protocol"
 
 
 @pytest.mark.unit
 def test_pixeldrain_empty_list_is_an_empty_album() -> None:
-    routes = _pixeldrain_page('{"type": "list", "api_response": {"files": []}}')
+    routes = {_PIXELDRAIN_LIST_API: '{"title": "t", "files": []}'}
 
-    assert list(PixelDrain(_PIXELDRAIN).extract(fake_fetcher(routes))) == []
+    assert list(PixelDrain(_PIXELDRAIN_LIST).extract(fake_fetcher(routes))) == []
+
+
+@pytest.mark.unit
+def test_pixeldrain_list_items_take_the_list_title() -> None:
+    routes = {
+        _PIXELDRAIN_LIST_API: json.dumps(
+            {"title": "trip", "files": [{"id": "a", "name": "a.jpg", "size": 5}]}
+        )
+    }
+
+    items = list(PixelDrain(_PIXELDRAIN_LIST).extract(fake_fetcher(routes)))
+
+    assert [(i.collection_name, i.download_url, i.size_bytes) for i in items] == [
+        ("trip", "https://pixeldrain.com/api/file/a", 5)
+    ]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "url", ["https://pixeldrain.com/", "https://pixeldrain.com/x/abc"]
+)
+def test_pixeldrain_url_without_list_or_file_raises_value_error(url: str) -> None:
+    with pytest.raises(ValueError, match="expected /l/ or /u/"):
+        PixelDrain(url)
 
 
 @pytest.mark.unit
@@ -474,11 +578,13 @@ def test_pixeldrain_file_field_that_is_not_text_raises(
     field: str, value: object, shape: str
 ) -> None:
     entry = {"id": "a", "name": "a.jpg", field: value}
-    api_response = {"files": [entry]} if shape == "list" else entry
-    viewer_data = json.dumps({"type": shape, "api_response": api_response})
+    if shape == "list":
+        url, routes = _PIXELDRAIN_LIST, {_PIXELDRAIN_LIST_API: {"files": [entry]}}
+    else:
+        url, routes = _PIXELDRAIN_FILE, {_PIXELDRAIN_FILE_API: entry}
 
     with pytest.raises(ExtractionError) as excinfo:
-        _run(PixelDrain(_PIXELDRAIN), _pixeldrain_page(viewer_data))
+        _run(PixelDrain(url), {k: json.dumps(v) for k, v in routes.items()})
 
     assert excinfo.value.category == "protocol"
 

@@ -71,7 +71,7 @@ run = "uv run --all-packages --extra dev pytest --block-network packages/core/te
 
 [tasks."test:api"]
 description = "Run the API test suite"
-run = "env -u VIRTUAL_ENV uv run pytest --strict-markers"
+run = "env -u VIRTUAL_ENV uv run --extra dev pytest --strict-markers"
 dir = "apps/api"
 
 [tasks."build:core"]
@@ -98,6 +98,14 @@ run = "uv run --all-packages --extra dev pytest -vv -rA --log-cli-level=INFO pac
 [tasks."test:live"]
 description = "Re-fetch plugin fixtures and compare snapshots without updating them"
 run = "uv run --all-packages --extra dev pytest -vv -rA --log-cli-level=INFO packages/core/tests/plugins --record-mode=rewrite"
+
+[tasks."fixtures:ping"]
+description = "Download every sample upload in full, which keeps them alive and proves the links work"
+run = "uv run --all-packages --extra dev python scripts/fixtures.py ping"
+
+[tasks."fixtures:upload"]
+description = "Publish the samples again to one host and rewrite its links (e.g. mise run fixtures:upload -- pixeldrain)"
+run = "uv run --all-packages --extra dev python scripts/fixtures.py upload"
 
 [tasks.proxy-probe]
 description = "Make an ad-hoc request through the rotating proxy (e.g. mise run proxy-probe -- <url> -X POST)"

@@ -28,7 +28,7 @@ attaches single-file binaries, `megaloader-cli-linux` and
 
 ```console
 $ megaloader extract https://pixeldrain.com/l/GSLKgrYj
-✓ Using plugin: PixelDrain
+✓ Using plugin: pixeldrain
 Extracting metadata... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Found 6 files:
@@ -62,13 +62,11 @@ $ megaloader extract https://bunkr.si/a/xYKtNmBx --json
   "count": 6,
   "items": [
     {
-      "download_url": "https://c1mp-b.cdn.cr/3e48b142-bc3b-4b8d-bbc9-db9f891687d3.jpg?n=sample-image-06.jpg",
+      "download_url": "https://c1mp-b.cdn.cr/storage/media/3e48b142-bc3b-4b8d-bbc9-db9f891687d3.jpg?n=sample-image-06.jpg&token=...&ex=...",
       "filename": "sample-image-06.jpg",
       "collection_name": null,
       "source_id": "55418273",
-      "headers": {
-        "Referer": "https://get.bunkrr.su/"
-      },
+      "headers": {},
       "size_bytes": null
     },
     ...
@@ -84,7 +82,7 @@ $ megaloader extract https://bunkr.si/a/xYKtNmBx --json
 
 ```console
 $ megaloader download https://pixeldrain.com/l/GSLKgrYj downloads
-✓ Using plugin: PixelDrain
+✓ Using plugin: pixeldrain
 Discovering files... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ✓ Found 6 files.
 Batch ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% • 6/6 bytes • 256 bytes/s • 0:00:00
@@ -122,7 +120,7 @@ once per extension:
 
 ```console
 $ megaloader download https://pixeldrain.com/l/GSLKgrYj images --filter "*-0[12].jpg" --flat
-✓ Using plugin: PixelDrain
+✓ Using plugin: pixeldrain
 Discovering files... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Filtered: 6 → 2 files
 ✓ Found 2 files.
@@ -139,7 +137,7 @@ command again finishes what a failed run left:
 
 ```console
 $ megaloader download https://pixeldrain.com/l/GSLKgrYj images --filter "*-0[12].jpg" --flat
-✓ Using plugin: PixelDrain
+✓ Using plugin: pixeldrain
 Discovering files... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Filtered: 6 → 2 files
 ✓ Found 2 files.
@@ -178,27 +176,15 @@ $ megaloader plugins
 
 Supported Platforms:
 
-  • bunkr.ax             (Bunkr)
-  • bunkr.black          (Bunkr)
-  • bunkr.fi             (Bunkr)
-  • bunkr.is             (Bunkr)
-  • bunkr.la             (Bunkr)
-  • bunkr.ru             (Bunkr)
-  • bunkr.si             (Bunkr)
-  • bunkr.su             (Bunkr)
-  • cyberdrop.cr         (Cyberdrop)
-  • cyberdrop.me         (Cyberdrop)
-  • cyberdrop.to         (Cyberdrop)
-  • fapello.com          (Fapello)
-  • gofile.io            (Gofile)
-  • pixeldrain.com       (PixelDrain)
-  • pixiv.net            (Pixiv)
-  • rule34.xxx           (Rule34)
-  • thothub.ch           (ThothubTO)
-  • thothub.to           (ThothubTO)
-  • thothub.vip          (ThothubVIP)
-  • thotslife.com        (Thotslife)
+  • bunkr        bunkr.ac, bunkr.ax, bunkr.black, bunkr.ci, bunkr.cr, ...
+  • cyberdrop    cyberdrop.cr, cyberdrop.me, cyberdrop.to
+  • fapello      fapello.com
+  • gofile       gofile.io
+  ...
 ```
+
+Each line starts with the plugin name, which the library's `plugin=` takes. A
+domain also covers its subdomains, such as `app.bunkr.cr`.
 
 ## Errors
 
@@ -214,7 +200,7 @@ $ echo $?
 
 ```console
 $ megaloader extract https://bunkr.si/a/doesnotexist1
-✓ Using plugin: Bunkr
+✓ Using plugin: bunkr
 Extracting metadata... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Error: bunkr request failed (404): https://bunkr.si/a/doesnotexist1
 ```

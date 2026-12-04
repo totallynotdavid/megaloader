@@ -44,8 +44,8 @@ drive yourself:
 ```console
 $ megaloader extract https://bunkr.si/a/xYKtNmBx --json \
     | jq -r '.items[] | [.download_url, (.headers.Referer // "")] | @tsv'
-https://c1mp-b.cdn.cr/3e48b142-bc3b-4b8d-bbc9-db9f891687d3.jpg?n=sample-image-06.jpg	https://get.bunkrr.su/
-https://c1mp-b.cdn.cr/8c385ba6-9650-4bbe-a4a2-45557ad137e1.jpg?n=sample-image-04.jpg	https://get.bunkrr.su/
+https://c1mp-b.cdn.cr/storage/media/3e48b142-bc3b-4b8d-bbc9-db9f891687d3.jpg?n=sample-image-06.jpg&token=...&ex=...
+https://c1mp-b.cdn.cr/storage/media/8c385ba6-9650-4bbe-a4a2-45557ad137e1.jpg?n=sample-image-04.jpg&token=...&ex=...
 ...
 ```
 

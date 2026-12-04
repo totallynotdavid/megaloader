@@ -99,7 +99,7 @@ def parse_video_metadata(page: str, url: str) -> tuple[str, str, str]:
     if not (video_id and video_url and license_code):
         raise_extraction_error(
             f"Could not extract video metadata: {url}",
-            source="thothubto",
+            source="thothub-to",
             url=url,
             category="protocol",
         )
@@ -139,6 +139,9 @@ def parse_model_video_links(page: str, base_url: str) -> list[str]:
 
 class ThothubTO(BasePlugin):
     """Extract content from Thothub.to."""
+
+    name = "thothub-to"
+    domains = ("thothub.ch", "thothub.to")
 
     def extract(self, fetch: Fetcher) -> Generator[DownloadItem, None, None]:
         target = parse_target(self.url)

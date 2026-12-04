@@ -1,8 +1,10 @@
 # Sample media
 
 Small image and video files for trying Megaloader on files of different formats.
-They have been uploaded to the supported hosts, and the resulting links are the
-fixtures in `packages/core/tests/test_urls.py`.
+They are uploaded to the file hosts, and `uploads.json` holds the links. The
+plugin tests read their fixture URLs from it. `mise run fixtures:ping` checks
+that every link still serves these files, and `mise run fixtures:upload`
+publishes them again; see `scripts/readme.md`.
 
 ## Images
 

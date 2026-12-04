@@ -1,25 +1,18 @@
-BUNKR_URLS = {
-    "images": "https://bunkr.si/a/xYKtNmBx",
-    "videos": "https://bunkr.si/a/I4TiEKcm",
-    "single_file": "https://bunkr.si/f/z0EW9Wc6zxhA7",  # first item from the first album (images)
-}
+import json
 
-CYBERDROP_URLS = {
-    "images": "https://cyberdrop.cr/a/w4iUzGgx",
-    "videos": "https://cyberdrop.cr/a/9ZwBUxsC",
-    "single_file": "https://cyberdrop.cr/f/ntY9Vvkh73rUB",  # first item from first album (images)
-}
+from pathlib import Path
 
-GOFILE_URLS = {
-    "images": "https://gofile.io/d/RQxQ4Q",
-    "videos": "https://gofile.io/d/5yk4TR",
-}
 
-PIXELDRAIN_URLS = {
-    "images": "https://pixeldrain.com/l/GSLKgrYj",
-    "videos": "https://pixeldrain.com/l/skg46Hqr",
-    "single_file": "https://pixeldrain.com/u/Hu11GYvH",  # first item from the images album
-}
+# Links to the repository's own sample media; scripts/fixtures.py keeps them
+# alive and rewrites them after a re-upload.
+_UPLOADS = json.loads(
+    (Path(__file__).parent.parent / "sample" / "uploads.json").read_text()
+)
+
+BUNKR_URLS: dict[str, str] = _UPLOADS["bunkr"]
+CYBERDROP_URLS: dict[str, str] = _UPLOADS["cyberdrop"]
+GOFILE_URLS: dict[str, str] = _UPLOADS["gofile"]
+PIXELDRAIN_URLS: dict[str, str] = _UPLOADS["pixeldrain"]
 
 FAPELLO_URLS = {
     "model": "https://fapello.com/narabask/",
