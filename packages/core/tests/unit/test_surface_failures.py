@@ -8,6 +8,7 @@ from collections.abc import Mapping
 import pytest
 import requests
 
+from megaloader.error_policy import build_extraction_error
 from megaloader.exceptions import ExtractionError
 from megaloader.fetcher import Request, RequestsFetcher, Response
 from megaloader.plugin import BasePlugin
@@ -262,6 +263,23 @@ def test_gofile_child_entry_without_type_raises(
 
     assert excinfo.value.category == "protocol"
     assert "type" in excinfo.value.detail
+
+
+@pytest.mark.unit
+def test_gofile_rejected_website_token_names_the_salt(gofile_guest: None) -> None:
+    rejected = build_extraction_error(
+        "gofile request failed (401)", source="gofile", http_status=401
+    )
+    routes = {
+        _GOFILE_ACCOUNTS: '{"status": "ok", "data": {"token": "t"}}',
+        _GOFILE_CONTENTS: rejected,
+    }
+
+    with pytest.raises(ExtractionError) as excinfo:
+        list(Gofile("https://gofile.io/d/abc123").extract(fake_fetcher(routes)))
+
+    assert excinfo.value.category == "auth"
+    assert "GOFILE_SALT" in excinfo.value.detail
 
 
 @pytest.mark.unit
