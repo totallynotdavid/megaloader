@@ -7,6 +7,7 @@ from megaloader import extract
 from megaloader.exceptions import UnsupportedDomainError
 from megaloader.item import DownloadItem
 from megaloader.plugin import BasePlugin
+from megaloader.plugins import get_plugin_for_domain
 
 
 class DummyPlugin(BasePlugin):
@@ -47,6 +48,24 @@ def test_extract_rejects_non_plugin_class_override() -> None:
 def test_extract_raises_for_unknown_domain_without_override() -> None:
     with pytest.raises(UnsupportedDomainError):
         list(extract("https://unknown.example/path"))
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("host", "name"),
+    [
+        ("app.bunkr.cr", "bunkr"),
+        ("www.gofile.io", "gofile"),
+        ("i.pximg.pixiv.net", "pixiv"),
+        ("BUNKR.SI.", "bunkr"),
+        ("notbunkr.cr", None),
+        ("bunkr.cr.example", None),
+    ],
+)
+def test_a_registered_domain_covers_its_subdomains(host: str, name: str | None) -> None:
+    plugin = get_plugin_for_domain(host)
+
+    assert (plugin.name if plugin else None) == name
 
 
 _PIXELDRAIN_PAGE = (

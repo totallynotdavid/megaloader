@@ -96,6 +96,9 @@ def _is_text(value: Any) -> TypeGuard[str]:
 class Cyberdrop(BasePlugin):
     """Extract files from Cyberdrop albums and individual files."""
 
+    name = "cyberdrop"
+    domains = ("cyberdrop.cr", "cyberdrop.me", "cyberdrop.to")
+
     API_BASE = "https://api.cyberdrop.cr/api/file"
     SITE_BASE = "https://cyberdrop.cr"
 

@@ -181,4 +181,4 @@ def test_extract_names_the_plugin_from_the_host_alone(
 
     result = CliRunner().invoke(cli, ["extract", url])
 
-    assert "Using plugin: PixelDrain" in result.output
+    assert "Using plugin: pixeldrain" in result.output

@@ -32,7 +32,7 @@ def test_model_traversal_stops_on_404() -> None:
         "</script>"
     )
     not_found = build_extraction_error(
-        "missing", source="thothubto", url=_pagination_url(2), http_status=404
+        "missing", source="thothub-to", url=_pagination_url(2), http_status=404
     )
     routes: dict[str, str | BaseException] = {
         _pagination_url(1): page1,
@@ -53,7 +53,7 @@ def test_model_traversal_propagates_other_pagination_errors() -> None:
     # Only a 404 marks the end of the listing; a 503 mid-pagination is a
     # provider failure and must not truncate the result.
     unavailable = build_extraction_error(
-        "unavailable", source="thothubto", url=_pagination_url(1), http_status=503
+        "unavailable", source="thothub-to", url=_pagination_url(1), http_status=503
     )
     routes: dict[str, str | BaseException] = {_pagination_url(1): unavailable}
 

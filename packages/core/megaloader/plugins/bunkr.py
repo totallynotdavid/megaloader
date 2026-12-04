@@ -149,6 +149,33 @@ def decrypt_direct_url(payload: Any, filename: str, api_url: str) -> str:
 class Bunkr(BasePlugin):
     """Extract files from Bunkr albums and individual file pages."""
 
+    name = "bunkr"
+    # Bunkr moves between TLDs; dead ones stay so old links still resolve here.
+    domains = (
+        "bunkr.ac",
+        "bunkr.ax",
+        "bunkr.black",
+        "bunkr.ci",
+        "bunkr.cr",
+        "bunkr.fi",
+        "bunkr.is",
+        "bunkr.la",
+        "bunkr.media",
+        "bunkr.ph",
+        "bunkr.pk",
+        "bunkr.ps",
+        "bunkr.red",
+        "bunkr.ru",
+        "bunkr.si",
+        "bunkr.site",
+        "bunkr.sk",
+        "bunkr.su",
+        "bunkr.ws",
+        "bunkrr.org",
+        "bunkrrr.org",
+        "bunkrrr.si",
+    )
+
     API_BASE = "https://apidl.bunkr.ru/api/_001_v2"
 
     def extract(self, fetch: Fetcher) -> Generator[DownloadItem, None, None]:

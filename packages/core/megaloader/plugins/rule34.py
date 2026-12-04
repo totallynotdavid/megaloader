@@ -74,6 +74,9 @@ def build_item(post: ET.Element, collection_name: str) -> DownloadItem | None:
 class Rule34(BasePlugin):
     """Extract posts from Rule34 through its API."""
 
+    name = "rule34"
+    domains = ("rule34.xxx",)
+
     def __init__(self, url: str, **options: Any) -> None:
         super().__init__(url, **options)
         self.post_id, self.tags = parse_query(url)

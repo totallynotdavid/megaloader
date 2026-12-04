@@ -1,20 +1,21 @@
 # Platforms
 
-Megaloader has one plugin per platform family. `megaloader plugins` prints the
-registered domains, and `megaloader.plugins.PLUGIN_REGISTRY` holds them in code.
+Megaloader has one plugin per platform family. `megaloader plugins` prints each
+plugin's domains, and `megaloader.plugins.PLUGINS` holds them in code. A domain
+also covers its subdomains.
 
-| Plugin        | Domains                                        | URLs it reads                                      | Options              |
-| ------------- | ---------------------------------------------- | -------------------------------------------------- | -------------------- |
-| `bunkr`       | bunkr.ax, .black, .fi, .is, .la, .ru, .si, .su | `/a/<id>` album, `/f/<id>` file                    |                      |
-| `cyberdrop`   | cyberdrop.cr, .me, .to                         | `/a/<id>` album, `/f/<id>` file                    |                      |
-| `fapello`     | fapello.com                                    | `/<model>` profile                                 |                      |
-| `gofile`      | gofile.io                                      | `/d/<id>` folder, `/f/<id>` file                   | `password`, `token`  |
-| `pixeldrain`  | pixeldrain.com                                 | `/l/<id>` list, `/u/<id>` file                     |                      |
-| `pixiv`       | pixiv.net and its subdomains                   | `/artworks/<id>`, `/users/<id>`, `member.php?id=`  | `session_id`         |
-| `rule34`      | rule34.xxx                                     | a post or listing URL with an `id` or `tags` query | `api_key`, `user_id` |
-| `thothub-to`  | thothub.ch, thothub.to                         | `/videos/`, `/albums/`, `/models/`                 |                      |
-| `thothub-vip` | thothub.vip                                    | `/video/`, `/album/`, `/models/`                   |                      |
-| `thotslife`   | thotslife.com                                  | a post URL                                         |                      |
+| Plugin        | Domains                                         | URLs it reads                                      | Options              |
+| ------------- | ----------------------------------------------- | -------------------------------------------------- | -------------------- |
+| `bunkr`       | bunkr.cr, .si, .ws and 16 more TLDs, bunkrr.org | `/a/<id>` album, `/f/<id>` file                    |                      |
+| `cyberdrop`   | cyberdrop.cr, .me, .to                          | `/a/<id>` album, `/f/<id>` file                    |                      |
+| `fapello`     | fapello.com                                     | `/<model>` profile                                 |                      |
+| `gofile`      | gofile.io                                       | `/d/<id>` folder, `/f/<id>` file                   | `password`, `token`  |
+| `pixeldrain`  | pixeldrain.com                                  | `/l/<id>` list, `/u/<id>` file                     |                      |
+| `pixiv`       | pixiv.net                                       | `/artworks/<id>`, `/users/<id>`, `member.php?id=`  | `session_id`         |
+| `rule34`      | rule34.xxx                                      | a post or listing URL with an `id` or `tags` query | `api_key`, `user_id` |
+| `thothub-to`  | thothub.ch, thothub.to                          | `/videos/`, `/albums/`, `/models/`                 |                      |
+| `thothub-vip` | thothub.vip                                     | `/video/`, `/album/`, `/models/`                   |                      |
+| `thotslife`   | thotslife.com                                   | a post URL                                         |                      |
 
 [Plugin options](plugin-options) documents each option. A URL with a shape the
 plugin does not read raises `ValueError`.

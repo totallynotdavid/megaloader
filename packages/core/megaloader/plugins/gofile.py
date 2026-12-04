@@ -61,6 +61,9 @@ def website_token(api_token: str) -> str:
 class Gofile(BasePlugin):
     """Extract files from Gofile folders."""
 
+    name = "gofile"
+    domains = ("gofile.io",)
+
     API_BASE = "https://api.gofile.io"
 
     def __init__(self, url: str, **options: Any) -> None:

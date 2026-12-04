@@ -179,7 +179,7 @@ def _download_with_progress(
 def _get_plugin_name(url: str) -> str | None:
     domain = urlparse(url).hostname or ""
     plugin_class = get_plugin_for_domain(domain)
-    return plugin_class.__name__ if plugin_class else None
+    return plugin_class.name if plugin_class else None
 
 
 def _print_json(url: str, items: list[mgl.DownloadItem]) -> None:

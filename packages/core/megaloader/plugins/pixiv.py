@@ -44,6 +44,9 @@ def parse_target(url: str) -> Target:
 class Pixiv(BasePlugin):
     """Extract artworks from Pixiv."""
 
+    name = "pixiv"
+    domains = ("pixiv.net",)
+
     SITE_BASE = "https://www.pixiv.net"
 
     def __init__(self, url: str, **options: Any) -> None:

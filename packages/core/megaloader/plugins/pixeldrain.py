@@ -101,6 +101,9 @@ def items_from_viewer_data(data: dict[str, Any], url: str) -> list[DownloadItem]
 class PixelDrain(BasePlugin):
     """Extract files from Pixeldrain lists and individual files."""
 
+    name = "pixeldrain"
+    domains = ("pixeldrain.com",)
+
     def extract(self, fetch: Fetcher) -> Generator[DownloadItem, None, None]:
         logger.debug("Processing PixelDrain URL: %s", self.url)
 

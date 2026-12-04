@@ -37,6 +37,9 @@ def full_resolution_url(thumbnail_url: str) -> str:
 class Fapello(BasePlugin):
     """Extract content from Fapello model pages."""
 
+    name = "fapello"
+    domains = ("fapello.com",)
+
     def __init__(self, url: str, **options: Any) -> None:
         super().__init__(url, **options)
         self.model_name = parse_model_name(self.url)

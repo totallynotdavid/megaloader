@@ -80,7 +80,7 @@ def extract(
     if plugin_class is None:
         raise UnsupportedDomainError(domain)
 
-    logger.debug("Initializing %s for domain %r", plugin_class.__name__, domain)
+    logger.debug("Initializing %s for domain %r", plugin_class.name, domain)
 
     try:
         extractor = plugin_class(url, **options)
@@ -96,15 +96,15 @@ def extract(
     except Exception as e:
         logger.debug(
             "Unexpected error from %s for %r: %r",
-            plugin_class.__name__,
+            plugin_class.name,
             url,
             e,
             exc_info=True,
         )
-        detail = f"Unexpected error from {plugin_class.__name__}: {e}"
+        detail = f"Unexpected error from {plugin_class.name}: {e}"
         raise build_extraction_error(
             detail,
-            source=plugin_class.__name__.lower(),
+            source=plugin_class.name,
             url=url,
             category="unknown",
             cause=e,
