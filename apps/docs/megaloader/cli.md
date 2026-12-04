@@ -62,13 +62,11 @@ $ megaloader extract https://bunkr.si/a/xYKtNmBx --json
   "count": 6,
   "items": [
     {
-      "download_url": "https://c1mp-b.cdn.cr/3e48b142-bc3b-4b8d-bbc9-db9f891687d3.jpg?n=sample-image-06.jpg",
+      "download_url": "https://c1mp-b.cdn.cr/storage/media/3e48b142-bc3b-4b8d-bbc9-db9f891687d3.jpg?n=sample-image-06.jpg&token=...&ex=...",
       "filename": "sample-image-06.jpg",
       "collection_name": null,
       "source_id": "55418273",
-      "headers": {
-        "Referer": "https://get.bunkrr.su/"
-      },
+      "headers": {},
       "size_bytes": null
     },
     ...

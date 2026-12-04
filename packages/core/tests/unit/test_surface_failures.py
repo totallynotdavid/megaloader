@@ -1,6 +1,5 @@
 """Provider responses with invalid shapes must raise extraction errors."""
 
-import base64
 import json
 
 from collections.abc import Mapping
@@ -142,68 +141,89 @@ def test_rule34_single_post_reads_one_api_page() -> None:
 
 
 _BUNKR_FILE = "https://bunkr.si/f/abc"
-_BUNKR_API = Bunkr.API_BASE
+_BUNKR_MEDIA_API = "https://dl.bunkr.cr/api/_001_v2"
 _BUNKR_PAGE = (
-    '<meta property="og:title" content="clip.mp4">'
-    '<a class="btn btn-main" href="https://get.bunkrr.su/file/123">Download</a>'
+    '<meta property="og:title" content="Clip title">'
+    '<a class="btn btn-main" href="https://dl.bunkr.cr/file/123">Download</a>'
 )
+_BUNKR_MEDIA = {
+    "mediafiles": "https://c1.cdn.cr",
+    "path": "/storage/media/u.mp4",
+    "original": "clip one.mp4",
+}
+_BUNKR_SIGNATURE = {"token": "t0k", "ex": 1796383915}
 
 
-def _bunkr_routes(api_body: str) -> dict[str, str]:
-    return {_BUNKR_FILE: _BUNKR_PAGE, _BUNKR_API: api_body}
-
-
-def _bunkr_blob(plaintext: bytes, timestamp: int) -> str:
-    key = f"SECRET_KEY_{timestamp // 3600}".encode()
-    xored = bytes(b ^ key[i % len(key)] for i, b in enumerate(plaintext))
-    return base64.b64encode(xored).decode()
+def _bunkr_routes(media: object, signature: object) -> dict[str, str]:
+    return {
+        _BUNKR_FILE: _BUNKR_PAGE,
+        _BUNKR_MEDIA_API: json.dumps(media),
+        Bunkr.SIGN_URL: json.dumps(signature),
+    }
 
 
 @pytest.mark.unit
-def test_bunkr_decrypts_valid_payload() -> None:
-    payload = {
-        "timestamp": 1700000000,
-        "url": _bunkr_blob(b"https://cdn.bunkr.ru/clip.mp4", 1700000000),
-    }
+def test_bunkr_signs_the_storage_path() -> None:
+    routes = _bunkr_routes(_BUNKR_MEDIA, _BUNKR_SIGNATURE)
 
-    items = list(
-        Bunkr(_BUNKR_FILE).extract(fake_fetcher(_bunkr_routes(json.dumps(payload))))
-    )
+    items = list(Bunkr(_BUNKR_FILE).extract(fake_fetcher(routes)))
 
-    assert [item.download_url for item in items] == [
-        "https://cdn.bunkr.ru/clip.mp4?n=clip.mp4"
+    assert [(i.download_url, i.filename, i.headers) for i in items] == [
+        (
+            "https://c1.cdn.cr/storage/media/u.mp4"
+            "?n=clip+one.mp4&token=t0k&ex=1796383915",
+            "clip one.mp4",
+            {},
+        )
     ]
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize(
-    "body",
-    [
-        '{"url": "abcd"}',
-        '{"timestamp": 1700000000}',
-        '{"timestamp": 1700000000, "url": ""}',
-        '{"timestamp": "soon", "url": "abcd"}',
-        '["not", "a", "mapping"]',
-        '{"timestamp": 1700000000, "url": "***not base64***"}',
-    ],
-)
-def test_bunkr_incomplete_api_payload_raises(body: str) -> None:
-    with pytest.raises(ExtractionError) as excinfo:
-        _run(Bunkr(_BUNKR_FILE), _bunkr_routes(body))
+def test_bunkr_without_original_name_uses_page_title() -> None:
+    media = {k: v for k, v in _BUNKR_MEDIA.items() if k != "original"}
 
-    assert excinfo.value.category == "protocol"
-    assert excinfo.value.source == "bunkr"
+    items = list(
+        Bunkr(_BUNKR_FILE).extract(fake_fetcher(_bunkr_routes(media, _BUNKR_SIGNATURE)))
+    )
+
+    assert [i.filename for i in items] == ["Clip title"]
 
 
 @pytest.mark.unit
-def test_bunkr_blob_that_decrypts_to_non_url_raises() -> None:
-    payload = {
-        "timestamp": 1700000000,
-        "url": _bunkr_blob(b"definitely not a url", 1700000000),
-    }
+@pytest.mark.parametrize(
+    "media",
+    [
+        {"path": "/storage/media/u.mp4"},
+        {"mediafiles": "https://c1.cdn.cr"},
+        {"mediafiles": "", "path": "/storage/media/u.mp4"},
+        {"mediafiles": "c1.cdn.cr", "path": "/storage/media/u.mp4"},
+        ["not", "a", "mapping"],
+    ],
+)
+def test_bunkr_incomplete_media_payload_raises(media: object) -> None:
+    with pytest.raises(ExtractionError) as excinfo:
+        _run(Bunkr(_BUNKR_FILE), _bunkr_routes(media, _BUNKR_SIGNATURE))
 
-    with pytest.raises(ExtractionError, match="not an HTTP URL"):
-        _run(Bunkr(_BUNKR_FILE), _bunkr_routes(json.dumps(payload)))
+    assert excinfo.value.category == "protocol"
+    assert excinfo.value.url == _BUNKR_MEDIA_API
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "signature",
+    [
+        {"token": "t0k"},
+        {"ex": 1796383915},
+        {"token": "", "ex": 1},
+        {"token": "t", "ex": "soon"},
+    ],
+)
+def test_bunkr_incomplete_signature_raises(signature: object) -> None:
+    with pytest.raises(ExtractionError) as excinfo:
+        _run(Bunkr(_BUNKR_FILE), _bunkr_routes(_BUNKR_MEDIA, signature))
+
+    assert excinfo.value.category == "protocol"
+    assert excinfo.value.url == Bunkr.SIGN_URL
 
 
 _GOFILE_ACCOUNTS = "https://api.gofile.io/accounts"

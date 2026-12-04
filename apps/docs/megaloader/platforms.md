@@ -22,8 +22,8 @@ plugin does not read raises `ValueError`.
 
 ## What each plugin returns
 
-**Bunkr.** Albums and single files. Every item carries
-`Referer: https://get.bunkrr.su/`. Items from an album have no
+**Bunkr.** Albums and single files, named with the uploaded filename. Download
+URLs are signed and expire after a few hours. Items from an album have no
 `collection_name`.
 
 **Cyberdrop.** Albums and single files. Album items take the album title as
@@ -36,8 +36,8 @@ plugin does not read raises `ValueError`.
 `collection_name` and the size. Subfolders are skipped. Without a token the
 plugin creates a guest account and reuses it for the rest of the process.
 
-**PixelDrain.** A list or a single file, with `size_bytes`, read from the
-site's public API. List items take the list title as `collection_name`.
+**PixelDrain.** A list or a single file, with `size_bytes`, read from the site's
+public API. List items take the list title as `collection_name`.
 
 **Pixiv.** One artwork, or every artwork of a user. Multi-page artworks yield
 one item per page, named `<id>_p<page>.<ext>`. A user URL also yields the
