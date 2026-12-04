@@ -23,7 +23,7 @@ interactions:
       Content-Type:
       - application/json; charset=utf-8
       Date:
-      - Fri, 04 Dec 2026 09:56:55 GMT
+      - Fri, 04 Dec 2026 10:02:55 GMT
       Keep-Alive:
       - timeout=60
       Referrer-Policy:
@@ -56,7 +56,7 @@ interactions:
     uri: https://api.cyberdrop.cr/api/file/auth/55CXRgH2VyU5H
   response:
     body:
-      string: '{"url":"https://cdn.cyberdrop.cr/api/file/d/55CXRgH2VyU5H?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0NjQ2MTUsImZpbGVTbHVnIjoiNTVDWFJnSDJWeVU1SCJ9.VrdCeb_NPy588Rd9EpBLQO3babrc7PJEFioS2yd_CRs"}'
+      string: '{"url":"https://cdn.cyberdrop.cr/api/file/d/55CXRgH2VyU5H?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTY0NjQ5ODUsImZpbGVTbHVnIjoiNTVDWFJnSDJWeVU1SCJ9.faBC-nvQkGlPaF9lL5BClhEMyAgH5mJL5RwP1YTnz_Q"}'
     headers:
       Connection:
       - keep-alive
@@ -65,7 +65,7 @@ interactions:
       Content-Type:
       - application/json; charset=utf-8
       Date:
-      - Fri, 04 Dec 2026 09:56:55 GMT
+      - Fri, 04 Dec 2026 10:03:05 GMT
       Keep-Alive:
       - timeout=60
       Referrer-Policy:
