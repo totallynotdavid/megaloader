@@ -2,98 +2,98 @@
 # name: test_pixeldrain_list_images
   list([
     dict({
-      'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/UaP7Hp7b',
-      'filename': 'sample-image-06.jpg',
-      'headers': dict({
-      }),
-      'size_bytes': 89101,
-      'source_id': 'UaP7Hp7b',
-    }),
-    dict({
-      'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/yr5kHjzX',
-      'filename': 'sample-image-04.jpg',
-      'headers': dict({
-      }),
-      'size_bytes': 412156,
-      'source_id': 'yr5kHjzX',
-    }),
-    dict({
-      'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/m6WnPNLS',
-      'filename': 'sample-image-05.jpg',
-      'headers': dict({
-      }),
-      'size_bytes': 202748,
-      'source_id': 'm6WnPNLS',
-    }),
-    dict({
-      'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/ywYWpW4N',
-      'filename': 'sample-image-03.jpg',
-      'headers': dict({
-      }),
-      'size_bytes': 286359,
-      'source_id': 'ywYWpW4N',
-    }),
-    dict({
-      'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/Hu11GYvH',
+      'collection_name': 'images',
+      'download_url': 'https://pixeldrain.com/api/file/bho3NvG1',
       'filename': 'sample-image-01.jpg',
       'headers': dict({
       }),
       'size_bytes': 207558,
-      'source_id': 'Hu11GYvH',
+      'source_id': 'bho3NvG1',
     }),
     dict({
-      'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/4U6NdYPt',
+      'collection_name': 'images',
+      'download_url': 'https://pixeldrain.com/api/file/YQ24Gp5T',
       'filename': 'sample-image-02.jpg',
       'headers': dict({
       }),
       'size_bytes': 405661,
-      'source_id': '4U6NdYPt',
+      'source_id': 'YQ24Gp5T',
+    }),
+    dict({
+      'collection_name': 'images',
+      'download_url': 'https://pixeldrain.com/api/file/wBdJuaXN',
+      'filename': 'sample-image-03.jpg',
+      'headers': dict({
+      }),
+      'size_bytes': 286359,
+      'source_id': 'wBdJuaXN',
+    }),
+    dict({
+      'collection_name': 'images',
+      'download_url': 'https://pixeldrain.com/api/file/cah8piWG',
+      'filename': 'sample-image-04.jpg',
+      'headers': dict({
+      }),
+      'size_bytes': 412156,
+      'source_id': 'cah8piWG',
+    }),
+    dict({
+      'collection_name': 'images',
+      'download_url': 'https://pixeldrain.com/api/file/wW3TT2D7',
+      'filename': 'sample-image-05.jpg',
+      'headers': dict({
+      }),
+      'size_bytes': 202748,
+      'source_id': 'wW3TT2D7',
+    }),
+    dict({
+      'collection_name': 'images',
+      'download_url': 'https://pixeldrain.com/api/file/Tsct5ytv',
+      'filename': 'sample-image-06.jpg',
+      'headers': dict({
+      }),
+      'size_bytes': 89101,
+      'source_id': 'Tsct5ytv',
     }),
   ])
 # ---
 # name: test_pixeldrain_list_videos
   list([
     dict({
-      'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/gZ74hCoS',
-      'filename': 'sample-video-rick.mp4',
-      'headers': dict({
-      }),
-      'size_bytes': 1575527,
-      'source_id': 'gZ74hCoS',
-    }),
-    dict({
-      'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/REKE9eYk',
+      'collection_name': 'videos',
+      'download_url': 'https://pixeldrain.com/api/file/MindHjZk',
       'filename': 'sample-video-bunny.webm',
       'headers': dict({
       }),
       'size_bytes': 5243523,
-      'source_id': 'REKE9eYk',
+      'source_id': 'MindHjZk',
     }),
     dict({
-      'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/HNcGyxX9',
+      'collection_name': 'videos',
+      'download_url': 'https://pixeldrain.com/api/file/pMDiQhJk',
       'filename': 'sample-video-jellyfish.mkv',
       'headers': dict({
       }),
       'size_bytes': 5207169,
-      'source_id': 'HNcGyxX9',
+      'source_id': 'pMDiQhJk',
     }),
     dict({
-      'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/gEiQ2Hiy',
+      'collection_name': 'videos',
+      'download_url': 'https://pixeldrain.com/api/file/4SKySxoL',
       'filename': 'sample-video-planet.mov',
       'headers': dict({
       }),
       'size_bytes': 2247200,
-      'source_id': 'gEiQ2Hiy',
+      'source_id': '4SKySxoL',
+    }),
+    dict({
+      'collection_name': 'videos',
+      'download_url': 'https://pixeldrain.com/api/file/ivAoNNZQ',
+      'filename': 'sample-video-rick.mp4',
+      'headers': dict({
+      }),
+      'size_bytes': 1575527,
+      'source_id': 'ivAoNNZQ',
     }),
   ])
 # ---
@@ -101,12 +101,12 @@
   list([
     dict({
       'collection_name': None,
-      'download_url': 'https://pixeldrain.com/api/file/Hu11GYvH',
+      'download_url': 'https://pixeldrain.com/api/file/bho3NvG1',
       'filename': 'sample-image-01.jpg',
       'headers': dict({
       }),
       'size_bytes': 207558,
-      'source_id': 'Hu11GYvH',
+      'source_id': 'bho3NvG1',
     }),
   ])
 # ---
