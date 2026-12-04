@@ -5,10 +5,10 @@
     "docs:preview": "vitepress preview megaloader"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "oxfmt": "^0.78.0",
-    "oxlint": "^1.93.0",
+    "@types/node": "^26.6.11",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
     "vitepress": "^2.0.0-alpha.21",
-    "vue": "^3.5.45"
+    "vue": "^3.5.46"
   }
 }
