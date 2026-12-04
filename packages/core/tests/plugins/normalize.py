@@ -1,18 +1,26 @@
+import re
+
 from urllib.parse import urlsplit, urlunsplit
 
 from megaloader.item import DownloadItem
 
 
-def _strip_query(url: str) -> str:
-    """
-    Drop the query string from a URL for snapshotting.
+# KVS sites (Thothub) sign downloads as /get_file/<server>/<hash>/<id path>.
+# The server and hash change between requests; the id path names the asset.
+_SIGNED_GET_FILE = re.compile(r"^/get_file/[^/]+/[^/]+/")
 
-    Plugins encode asset identity in the path; the query carries signed CDN
-    params and per-request tokens that churn on every re-record. Stripping it
+
+def _stable_url(url: str) -> str:
+    """
+    Drop the per-request parts of a URL for snapshotting.
+
+    Plugins encode asset identity in the path; the query and the KVS signed
+    prefix carry CDN signatures that churn on every re-record. Removing them
     keeps snapshots stable while still asserting the resolved asset.
     """
     parts = urlsplit(url)
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+    path = _SIGNED_GET_FILE.sub("/get_file/.../", parts.path)
+    return urlunsplit((parts.scheme, parts.netloc, path, "", ""))
 
 
 def _mask_cookie(headers: dict[str, str]) -> dict[str, str]:
@@ -27,7 +35,7 @@ def normalize_items(items: list[DownloadItem]) -> list[dict[str, object]]:
     """Render extracted items into a stable, snapshot-friendly shape."""
     return [
         {
-            "download_url": _strip_query(item.download_url),
+            "download_url": _stable_url(item.download_url),
             "filename": item.filename,
             "collection_name": item.collection_name,
             "source_id": item.source_id,

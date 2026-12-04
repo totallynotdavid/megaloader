@@ -52,7 +52,7 @@
   list([
     dict({
       'collection_name': None,
-      'download_url': 'https://thothub.to/get_file/39/a5101059fc8d939c7bac291d67869d2b1d6bb9e2c8/726000/726266/726266.mp4/',
+      'download_url': 'https://thothub.to/get_file/.../726000/726266/726266.mp4/',
       'filename': 'roses_are_rosie.mp4',
       'headers': dict({
         'Referer': 'https://thothub.to/videos/726266/roses-are-rosie/',

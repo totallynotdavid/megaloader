@@ -75,12 +75,15 @@ def test_pixeldrain_list_images(snapshot: SnapshotAssertion) -> None:
     assert normalize_items(items) == snapshot
 ```
 
-| Path                                                           | Holds                                                                                                               |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `packages/core/tests/test_urls.py`                             | The fixture URLs, one dictionary per platform. The file hosts' links come from `packages/core/sample/uploads.json`. |
-| `packages/core/tests/plugins/cassettes/test_<plugin>/*.yaml`   | The recorded HTTP exchanges.                                                                                        |
-| `packages/core/tests/plugins/__snapshots__/test_<plugin>.ambr` | The syrupy snapshot of the extracted items.                                                                         |
-| `packages/core/tests/plugins/normalize.py`                     | `normalize_items`, which drops each download URL's query string, so signed CDN parameters do not read as drift.     |
+| Path                                                           | Holds                                                                                                                                               |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/core/tests/test_urls.py`                             | The fixture URLs, one dictionary per platform. The file hosts' links come from `packages/core/sample/uploads.json`.                                 |
+| `packages/core/tests/plugins/cassettes/test_<plugin>/*.yaml`   | The recorded HTTP exchanges.                                                                                                                        |
+| `packages/core/tests/plugins/__snapshots__/test_<plugin>.ambr` | The syrupy snapshot of the extracted items.                                                                                                         |
+| `packages/core/tests/plugins/normalize.py`                     | `normalize_items`, which drops each download URL's query string and the signed Thothub `/get_file/` prefix, so CDN signatures do not read as drift. |
+
+A fixture whose collection keeps growing, such as a Fapello model, snapshots
+only its oldest items, so new posts do not read as drift.
 
 Vcr matches a request on method, scheme, host, port, path, query, and body. It
 removes the `Authorization`, `Cookie`, `X-Api-Key`, and `X-Api-Token` request
@@ -102,7 +105,7 @@ rotating Geonode proxy:
 GEONODE_USERNAME=...
 GEONODE_PASSWORD=...
 GEONODE_HOST=...
-GEONODE_PORT_RANGE=10000-10100
+GEONODE_PORT_RANGE=9000-9010
 ```
 
 Without them, recording goes out directly and warns once per test. The fixtures
@@ -119,8 +122,8 @@ Record one plugin. Plugins that need a credential also read it from the
 environment:
 
 ```bash
-PIXIV_PHPSESSID=... uv run --all-packages --extra dev pytest \
-  packages/core/tests/plugins/test_pixiv.py --record-mode=rewrite --snapshot-update
+RULE34_API_KEY=... RULE34_USER_ID=... uv run --all-packages --extra dev pytest \
+  packages/core/tests/plugins/test_rule34.py --record-mode=rewrite --snapshot-update
 ```
 
 Then run `mise run test` to confirm the new cassette replays offline, and commit
