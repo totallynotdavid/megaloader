@@ -56,11 +56,18 @@ GOFILE_TOKEN=... mise run fixtures:upload -- gofile
 CYBERDROP_TOKEN=... mise run fixtures:upload -- cyberdrop
 ```
 
-`ping` extracts every link and downloads each item in full. Pixeldrain and
-Gofile delete files that nobody downloads, and a full download counts. The byte
-counts must match the files in `packages/core/sample`, so a host that serves an
-error page fails the ping. It prints one line per link and exits 1 when any link
-fails.
+`ping` extracts every link and downloads each item in full. Gofile deletes files
+that nobody downloads, and a full download counts. The byte counts must match
+the files in `packages/core/sample`, so a host that serves an error page fails
+the ping. It prints one line per link and exits 1 when any link fails.
+
+Pixeldrain is the exception: `ping` reads its files from the API and downloads
+nothing. Pixeldrain blocks a file as hotlinked once its downloads reach three
+times its page views, and a script never registers a view, so weekly downloads
+lock the samples. Each file's SHA-256 must match a sample. A free account's file
+is deleted 60 days after the date the API reports as `date_last_view`, and with
+no downloads that date never moves. The ping fails when fewer than 14 days are
+left, so upload the samples again about every 45 days.
 
 `upload` publishes the sample albums to Pixeldrain, Gofile or Cyberdrop and
 rewrites that host's links in the manifest. Pixeldrain needs an API key from its

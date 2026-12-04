@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  # A full download is what keeps Pixeldrain and Gofile from deleting the
-  # sample uploads, so this job runs apart from the drift check: a stale
-  # credential there must not stop the weekly download.
+  # A full download is what keeps Gofile from deleting the sample uploads, so
+  # this job runs apart from the drift check: a stale credential there must
+  # not stop the weekly download.
   keepalive:
     runs-on: ubuntu-latest
 
@@ -23,7 +23,7 @@ jobs:
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
       - run: mise run install
 
-      - name: Download every sample upload
+      - name: Check every sample upload
         run: mise run fixtures:ping
 
   drift:

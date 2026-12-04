@@ -1,10 +1,17 @@
 """Keep the sample uploads downloadable, and publish them again when a host loses them.
 
-`ping` extracts every link in packages/core/sample/uploads.json and downloads
-each item in full. A full download is what keeps a file alive: Pixeldrain
-deletes a file after 60 days without a download of at least 10% of it, and
-Gofile deletes free content that is not downloaded. The byte counts must match
-the local sample files, so the check also proves the extracted links work.
+`ping` checks every link in packages/core/sample/uploads.json. For most hosts
+it extracts the link and downloads each item in full: Gofile deletes free
+content that is not downloaded, and the byte counts must match the local sample
+files, so the check also proves the extracted links work.
+
+Pixeldrain is checked through its API and never downloaded. It marks a file
+as hotlinked once it has 3 times more downloads than page views, and no
+automated client registers a view, so a weekly download would lock the samples.
+Without downloads nothing resets the expiry timer, which the API reports as
+`date_last_view`: a free account's file is deleted 60 days after it. The ping
+compares each file's SHA-256 with the samples and fails when fewer than 14 days
+are left, which leaves two weekly runs to upload the samples again.
 
 `upload` publishes the sample albums to Pixeldrain, Gofile or Cyberdrop and
 rewrites that host's links in the manifest. Bunkr accepts uploads only through
@@ -12,6 +19,7 @@ its dashboard, so it has no uploader.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -19,8 +27,10 @@ import sys
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
+from urllib.parse import urlparse
 from uuid import uuid4
 
 import requests
@@ -45,6 +55,11 @@ CYBERDROP_CHUNK = 5_000_000  # chunkSize from https://cyberdrop.cr/api/check
 
 Extractor = Callable[[str], Iterable[DownloadItem]]
 Downloader = Callable[[DownloadItem], int]
+PixeldrainLister = Callable[[str], list[dict[str, Any]]]
+Measured = TypeVar("Measured", int, str)
+
+PIXELDRAIN_EXPIRY = timedelta(days=60)  # free accounts, pixeldrain.com/about
+EXPIRY_NOTICE = timedelta(days=14)
 
 
 @dataclass(frozen=True)
@@ -61,27 +76,41 @@ def album_files(sample_dir: Path, album: str) -> list[Path]:
     return sorted(p for p in (sample_dir / album).iterdir() if p.is_file())
 
 
-def size_problem(sizes: list[int], key: str, sample_dir: Path) -> str | None:
-    """Compare downloaded sizes with the sample files the manifest key names.
+def file_size(path: Path) -> int:
+    return path.stat().st_size
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def content_problem(
+    found: list[Measured],
+    key: str,
+    sample_dir: Path,
+    measure: Callable[[Path], Measured],
+    what: str,
+) -> str | None:
+    """Compare what a host serves with the sample files the manifest key names.
 
     An album must match its folder file for file. A single file must match one
     file of the first album, which is where it was uploaded from.
     """
     if key == SINGLE_FILE:
-        allowed = {p.stat().st_size for p in album_files(sample_dir, ALBUMS[0])}
-        if len(sizes) != 1:
-            return f"expected 1 file, got {len(sizes)}"
-        if sizes[0] not in allowed:
-            return f"{sizes[0]} bytes matches no file in {ALBUMS[0]}/"
+        allowed = {measure(p) for p in album_files(sample_dir, ALBUMS[0])}
+        if len(found) != 1:
+            return f"expected 1 file, got {len(found)}"
+        if found[0] not in allowed:
+            return f"{what} {found[0]} matches no file in {ALBUMS[0]}/"
         return None
 
-    expected = Counter(p.stat().st_size for p in album_files(sample_dir, key))
-    got = Counter(sizes)
+    expected = Counter(measure(p) for p in album_files(sample_dir, key))
+    got = Counter(found)
     if got == expected:
         return None
     missing = sorted((expected - got).elements())
     unexpected = sorted((got - expected).elements())
-    return f"sizes differ from {key}/: missing {missing}, unexpected {unexpected}"
+    return f"{what} differ from {key}/: missing {missing}, unexpected {unexpected}"
 
 
 def download(item: DownloadItem) -> int:
@@ -107,8 +136,44 @@ def check(
         sizes = [downloader(item) for item in items]
     except Exception as e:  # every failure is a finding to report
         return Result(host, key, url, f"{type(e).__name__}: {e}")
-    problem = size_problem(sizes, key, sample_dir)
+    problem = content_problem(sizes, key, sample_dir, file_size, "sizes")
     return Result(host, key, url, problem, len(sizes), sum(sizes))
+
+
+def pixeldrain_files(url: str) -> list[dict[str, Any]]:
+    """Read the file records behind a Pixeldrain /l/ or /u/ link from its API."""
+    kind, file_id = urlparse(url).path.strip("/").split("/")[:2]
+    if kind == "l":
+        listing = requests.get(f"{PIXELDRAIN_API}/list/{file_id}", timeout=TIMEOUT)
+        return list(_json(listing)["files"])
+    info = requests.get(f"{PIXELDRAIN_API}/file/{file_id}/info", timeout=TIMEOUT)
+    return [_json(info)]
+
+
+def pixeldrain_time(value: str) -> datetime:
+    # Pixeldrain trims trailing zeros from the fraction ("53.87Z"), which
+    # datetime.fromisoformat rejects before Python 3.11.
+    return datetime.strptime(value[:19], "%Y-%m-%dT%H:%M:%S").replace(
+        tzinfo=timezone.utc
+    )
+
+
+def check_pixeldrain(
+    key: str, url: str, sample_dir: Path, lister: PixeldrainLister, now: datetime
+) -> Result:
+    try:
+        files = lister(url)
+    except Exception as e:  # every failure is a finding to report
+        return Result("pixeldrain", key, url, f"{type(e).__name__}: {e}")
+    hashes = [f["hash_sha256"] for f in files]
+    problem = content_problem(hashes, key, sample_dir, sha256, "hashes")
+    if problem is None and files:
+        oldest = min(pixeldrain_time(f["date_last_view"]) for f in files)
+        expires = oldest + PIXELDRAIN_EXPIRY
+        if expires - now < EXPIRY_NOTICE:
+            problem = f"Pixeldrain deletes these files on {expires:%Y-%m-%d}; upload them again"
+    size = sum(int(f["size"]) for f in files)
+    return Result("pixeldrain", key, url, problem, len(files), size)
 
 
 def ping(
@@ -116,9 +181,14 @@ def ping(
     sample_dir: Path,
     extractor: Extractor = extract,
     downloader: Downloader = download,
+    lister: PixeldrainLister = pixeldrain_files,
+    now: datetime | None = None,
 ) -> list[Result]:
+    now = now or datetime.now(timezone.utc)
     return [
-        check(host, key, url, sample_dir, extractor, downloader)
+        check_pixeldrain(key, url, sample_dir, lister, now)
+        if host == "pixeldrain"
+        else check(host, key, url, sample_dir, extractor, downloader)
         for host, links in manifest.items()
         for key, url in links.items()
     ]
@@ -339,7 +409,9 @@ def load_manifest(path: Path) -> dict[str, dict[str, str]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("ping", help="download every sample upload in full")
+    commands.add_parser(
+        "ping", help="check that every sample upload still serves the samples"
+    )
     upload_parser = commands.add_parser("upload", help="publish the samples again")
     upload_parser.add_argument("host", choices=("pixeldrain", "gofile", "cyberdrop"))
     args = parser.parse_args(argv)
