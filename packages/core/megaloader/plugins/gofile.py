@@ -163,6 +163,9 @@ class Gofile(BasePlugin):
                 source_id=file_data["id"],
                 collection_name=collection_name,
                 size_bytes=file_data.get("size"),
+                # The file servers answer the site's HTML page, with status
+                # 200, to a download without the account cookie.
+                headers={"Cookie": f"accountToken={api_token}"},
             )
 
     def _require_mapping(self, value: Any, what: str, api_url: str) -> dict[str, Any]:

@@ -320,6 +320,16 @@ def test_gofile_child_entry_without_type_raises(
 
 
 @pytest.mark.unit
+def test_gofile_items_carry_the_account_cookie(gofile_guest: None) -> None:
+    child = {"type": "file", "id": "1", "name": "a.mp4", "link": "https://x/a.mp4"}
+
+    plugin = Gofile("https://gofile.io/d/abc123")
+    (item,) = plugin.extract(fake_fetcher(_gofile_contents(child)))
+
+    assert item.headers == {"Cookie": "accountToken=t"}
+
+
+@pytest.mark.unit
 def test_gofile_rejected_website_token_names_the_salt(gofile_guest: None) -> None:
     rejected = build_extraction_error(
         "gofile request failed (401)", source="gofile", http_status=401

@@ -3,57 +3,63 @@
   list([
     dict({
       'collection_name': 'images',
-      'download_url': 'https://cold-na-phx-6.gofile.io/download/web/6bfdbe5e-e2cc-46a6-9893-9d7c9e38403f/sample-image-01.jpg',
+      'download_url': 'https://store-eu-par-9.gofile.io/download/web/d63ed3b1-1022-4d38-a5d1-a7322364e198/sample-image-01.jpg',
       'filename': 'sample-image-01.jpg',
       'headers': dict({
+        'Cookie': 'accountToken=...',
       }),
       'size_bytes': 207558,
-      'source_id': '6bfdbe5e-e2cc-46a6-9893-9d7c9e38403f',
+      'source_id': 'd63ed3b1-1022-4d38-a5d1-a7322364e198',
     }),
     dict({
       'collection_name': 'images',
-      'download_url': 'https://cold-na-phx-6.gofile.io/download/web/3a17e45f-793f-49ae-a66b-aede06bd560e/sample-image-02.jpg',
+      'download_url': 'https://store-eu-par-12.gofile.io/download/web/b390d36a-4fe5-486f-8b8d-906d999afac6/sample-image-02.jpg',
       'filename': 'sample-image-02.jpg',
       'headers': dict({
+        'Cookie': 'accountToken=...',
       }),
       'size_bytes': 405661,
-      'source_id': '3a17e45f-793f-49ae-a66b-aede06bd560e',
+      'source_id': 'b390d36a-4fe5-486f-8b8d-906d999afac6',
     }),
     dict({
       'collection_name': 'images',
-      'download_url': 'https://cold-na-phx-10.gofile.io/download/web/625ab522-5881-4c1c-afcb-de1b7858dc26/sample-image-03.jpg',
+      'download_url': 'https://store-eu-par-22.gofile.io/download/web/bfaac753-b1b3-4c41-bdd0-25d549831115/sample-image-03.jpg',
       'filename': 'sample-image-03.jpg',
       'headers': dict({
+        'Cookie': 'accountToken=...',
       }),
       'size_bytes': 286359,
-      'source_id': '625ab522-5881-4c1c-afcb-de1b7858dc26',
+      'source_id': 'bfaac753-b1b3-4c41-bdd0-25d549831115',
     }),
     dict({
       'collection_name': 'images',
-      'download_url': 'https://cold-na-phx-9.gofile.io/download/web/1948fa2b-b55a-4eb9-9ed2-e51ab018b44d/sample-image-04.jpg',
+      'download_url': 'https://store-eu-par-13.gofile.io/download/web/f5a06f94-4576-46c0-8f31-23f5694878fe/sample-image-04.jpg',
       'filename': 'sample-image-04.jpg',
       'headers': dict({
+        'Cookie': 'accountToken=...',
       }),
       'size_bytes': 412156,
-      'source_id': '1948fa2b-b55a-4eb9-9ed2-e51ab018b44d',
+      'source_id': 'f5a06f94-4576-46c0-8f31-23f5694878fe',
     }),
     dict({
       'collection_name': 'images',
-      'download_url': 'https://cold-na-phx-3.gofile.io/download/web/11e2000f-f439-4ae2-929c-9cae60fbee24/sample-image-05.jpg',
+      'download_url': 'https://store-eu-par-9.gofile.io/download/web/c4a9a6c1-7c7b-4e8f-823c-b5907f49239b/sample-image-05.jpg',
       'filename': 'sample-image-05.jpg',
       'headers': dict({
+        'Cookie': 'accountToken=...',
       }),
       'size_bytes': 202748,
-      'source_id': '11e2000f-f439-4ae2-929c-9cae60fbee24',
+      'source_id': 'c4a9a6c1-7c7b-4e8f-823c-b5907f49239b',
     }),
     dict({
       'collection_name': 'images',
-      'download_url': 'https://cold-eu-par-2.gofile.io/download/web/45365702-c4f5-464c-b887-e1df28bbcd9f/sample-image-06.jpg',
+      'download_url': 'https://store-eu-par-12.gofile.io/download/web/ad9af299-87e2-440f-b8b4-f26a308819fc/sample-image-06.jpg',
       'filename': 'sample-image-06.jpg',
       'headers': dict({
+        'Cookie': 'accountToken=...',
       }),
       'size_bytes': 89101,
-      'source_id': '45365702-c4f5-464c-b887-e1df28bbcd9f',
+      'source_id': 'ad9af299-87e2-440f-b8b4-f26a308819fc',
     }),
   ])
 # ---
@@ -61,39 +67,43 @@
   list([
     dict({
       'collection_name': 'videos',
-      'download_url': 'https://cold-na-phx-10.gofile.io/download/web/61e60fb5-7434-44ac-a881-690eec38e3fd/sample-video-bunny.webm',
+      'download_url': 'https://store-eu-par-12.gofile.io/download/web/feeea322-6990-4edf-9071-38a7c00aee9b/sample-video-bunny.webm',
       'filename': 'sample-video-bunny.webm',
       'headers': dict({
+        'Cookie': 'accountToken=...',
       }),
       'size_bytes': 5243523,
-      'source_id': '61e60fb5-7434-44ac-a881-690eec38e3fd',
+      'source_id': 'feeea322-6990-4edf-9071-38a7c00aee9b',
     }),
     dict({
       'collection_name': 'videos',
-      'download_url': 'https://cold-na-phx-4.gofile.io/download/web/211db1dd-cfb3-437c-bced-d10aad91c6d6/sample-video-jellyfish.mkv',
+      'download_url': 'https://store-eu-par-10.gofile.io/download/web/9bd3ae27-6d6e-4ab6-8c1a-faf682ddcae1/sample-video-jellyfish.mkv',
       'filename': 'sample-video-jellyfish.mkv',
       'headers': dict({
+        'Cookie': 'accountToken=...',
       }),
       'size_bytes': 5207169,
-      'source_id': '211db1dd-cfb3-437c-bced-d10aad91c6d6',
+      'source_id': '9bd3ae27-6d6e-4ab6-8c1a-faf682ddcae1',
     }),
     dict({
       'collection_name': 'videos',
-      'download_url': 'https://cold-na-phx-3.gofile.io/download/web/30e3fbe4-5c5d-4e0a-96c8-bdab43b61d8c/sample-video-planet.mov',
+      'download_url': 'https://store-eu-par-13.gofile.io/download/web/ea04e5f0-70b0-4f02-8ef0-6ec3106fef5b/sample-video-planet.mov',
       'filename': 'sample-video-planet.mov',
       'headers': dict({
+        'Cookie': 'accountToken=...',
       }),
       'size_bytes': 2247200,
-      'source_id': '30e3fbe4-5c5d-4e0a-96c8-bdab43b61d8c',
+      'source_id': 'ea04e5f0-70b0-4f02-8ef0-6ec3106fef5b',
     }),
     dict({
       'collection_name': 'videos',
-      'download_url': 'https://cold-na-phx-4.gofile.io/download/web/1e61362f-aaa5-4efa-b7cc-6cb0d04e0b82/sample-video-rick.mp4',
+      'download_url': 'https://store-eu-par-22.gofile.io/download/web/fb42d4df-5c48-47d9-a612-e8e21b0f5bb9/sample-video-rick.mp4',
       'filename': 'sample-video-rick.mp4',
       'headers': dict({
+        'Cookie': 'accountToken=...',
       }),
       'size_bytes': 1575527,
-      'source_id': '1e61362f-aaa5-4efa-b7cc-6cb0d04e0b82',
+      'source_id': 'fb42d4df-5c48-47d9-a612-e8e21b0f5bb9',
     }),
   ])
 # ---

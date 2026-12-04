@@ -34,7 +34,9 @@ URLs are signed and expire after a few hours. Items from an album have no
 
 **GoFile.** The files directly inside a folder, with the folder name as
 `collection_name` and the size. Subfolders are skipped. Without a token the
-plugin creates a guest account and reuses it for the rest of the process.
+plugin creates a guest account and reuses it for the rest of the process. Each
+item carries the account token in a `Cookie` header, which Gofile's file
+servers require. When you pass your own token, keep the `--json` output private.
 
 **PixelDrain.** A list or a single file, with `size_bytes`, read from the site's
 public API. List items take the list title as `collection_name`.

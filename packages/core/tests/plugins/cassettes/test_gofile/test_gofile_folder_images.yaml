@@ -16,7 +16,7 @@ interactions:
     uri: https://api.gofile.io/accounts
   response:
     body:
-      string: '{"status":"ok","data":{"id":"78237700-361d-408b-9c32-d33e2d99f5a1","rootFolder":"32c8ba3e-db49-4c3f-9184-136615f0c689","tier":"guest","token":"hetPSTiYes75QISWaa6Ip1MFxSgiGESE"}}'
+      string: '{"status":"ok","data":{"id":"cfc9c6a6-9f6b-499e-a748-c55f9d78b3cd","rootFolder":"9b5f9b36-fba2-48c7-a72e-3f42ff4d8b06","tier":"guest","token":"wFtHLOv1Q5ImXjrEFzTSYgx0F9Ra58jG"}}'
     headers:
       Access-Control-Allow-Credentials:
       - 'true'
@@ -26,6 +26,8 @@ interactions:
       - GET, POST, OPTIONS, PUT, DELETE, HEAD
       Access-Control-Allow-Origin:
       - '*'
+      Access-Control-Expose-Headers:
+      - Date
       Connection:
       - keep-alive
       Content-Security-Policy:
@@ -34,16 +36,14 @@ interactions:
         ''self'';script-src-attr ''none'';style-src ''self'' https: ''unsafe-inline'';upgrade-insecure-requests'
       Content-Type:
       - application/json; charset=utf-8
-      Cross-Origin-Embedder-Policy:
-      - require-corp
       Cross-Origin-Opener-Policy:
       - same-origin
       Cross-Origin-Resource-Policy:
       - cross-origin
       Date:
-      - Sat, 13 Jun 2026 19:12:59 GMT
+      - Fri, 04 Dec 2026 09:39:44 GMT
       ETag:
-      - W/"b2-gnMUH4GALMz0tScZjt9TJPVyNB8"
+      - W/"b2-ZIsmR24KIXcfzIK9oFW11ZaELOU"
       Origin-Agent-Cluster:
       - ?1
       Referrer-Policy:
@@ -51,7 +51,7 @@ interactions:
       Server:
       - nginx
       Strict-Transport-Security:
-      - max-age=15552000; includeSubDomains
+      - max-age=31536000; includeSubDomains
       - max-age=63072000; includeSubDomains
       Transfer-Encoding:
       - chunked
@@ -92,12 +92,12 @@ interactions:
       X-BL:
       - en-US
       X-Website-Token:
-      - 79561537131b7b76ba384dcda63dd0bbf619dee288f761d61951aa46e5bb51a2
+      - 69abe62d5d3f73f435e72754496f95b357c8c25c2c87333e0394110983c4b40e
     method: GET
-    uri: https://api.gofile.io/contents/RQxQ4Q?contentFilter=&sortField=name&sortDirection=1&pageSize=1000&page=1
+    uri: https://api.gofile.io/contents/6qWDL0m8?page=1&pageSize=1000&sortDirection=1&sortField=name
   response:
     body:
-      string: '{"status":"ok","data":{"canAccess":true,"id":"b0c56df6-a03f-4a6b-9d83-ab8855d55b24","type":"folder","name":"images","createTime":1781375800,"modTime":1781375828,"code":"RQxQ4Q","public":true,"totalDownloadCount":0,"totalSize":1603583,"childrenCount":6,"children":{"6bfdbe5e-e2cc-46a6-9893-9d7c9e38403f":{"canAccess":true,"id":"6bfdbe5e-e2cc-46a6-9893-9d7c9e38403f","parentFolder":"b0c56df6-a03f-4a6b-9d83-ab8855d55b24","type":"file","name":"sample-image-01.jpg","createTime":1781375825,"modTime":1781375825,"size":207558,"downloadCount":0,"md5":"4b9289c992138becd4c25261e644f5bd","mimetype":"image/jpeg","servers":["cold-na-phx-6"],"serverSelected":"cold-na-phx-6","link":"https://cold-na-phx-6.gofile.io/download/web/6bfdbe5e-e2cc-46a6-9893-9d7c9e38403f/sample-image-01.jpg","thumbnail":"https://cold-na-phx-6.gofile.io/download/web/6bfdbe5e-e2cc-46a6-9893-9d7c9e38403f/thumb_4b9289c992138becd4c25261e644f5bd"},"3a17e45f-793f-49ae-a66b-aede06bd560e":{"canAccess":true,"id":"3a17e45f-793f-49ae-a66b-aede06bd560e","parentFolder":"b0c56df6-a03f-4a6b-9d83-ab8855d55b24","type":"file","name":"sample-image-02.jpg","createTime":1781375825,"modTime":1781375825,"size":405661,"downloadCount":0,"md5":"e02422661c2544bb16678a264c6b1204","mimetype":"image/jpeg","servers":["cold-na-phx-6"],"serverSelected":"cold-na-phx-6","link":"https://cold-na-phx-6.gofile.io/download/web/3a17e45f-793f-49ae-a66b-aede06bd560e/sample-image-02.jpg","thumbnail":"https://cold-na-phx-6.gofile.io/download/web/3a17e45f-793f-49ae-a66b-aede06bd560e/thumb_e02422661c2544bb16678a264c6b1204"},"625ab522-5881-4c1c-afcb-de1b7858dc26":{"canAccess":true,"id":"625ab522-5881-4c1c-afcb-de1b7858dc26","parentFolder":"b0c56df6-a03f-4a6b-9d83-ab8855d55b24","type":"file","name":"sample-image-03.jpg","createTime":1781375827,"modTime":1781375827,"size":286359,"downloadCount":0,"md5":"693084a76c64e5355d174e08f98fb323","mimetype":"image/jpeg","servers":["cold-na-phx-10"],"serverSelected":"cold-na-phx-10","link":"https://cold-na-phx-10.gofile.io/download/web/625ab522-5881-4c1c-afcb-de1b7858dc26/sample-image-03.jpg","thumbnail":"https://cold-na-phx-10.gofile.io/download/web/625ab522-5881-4c1c-afcb-de1b7858dc26/thumb_693084a76c64e5355d174e08f98fb323"},"1948fa2b-b55a-4eb9-9ed2-e51ab018b44d":{"canAccess":true,"id":"1948fa2b-b55a-4eb9-9ed2-e51ab018b44d","parentFolder":"b0c56df6-a03f-4a6b-9d83-ab8855d55b24","type":"file","name":"sample-image-04.jpg","createTime":1781375827,"modTime":1781375827,"size":412156,"downloadCount":0,"md5":"bd7c3d426afc606f58270f70b8b1963a","mimetype":"image/jpeg","servers":["cold-na-phx-9"],"serverSelected":"cold-na-phx-9","link":"https://cold-na-phx-9.gofile.io/download/web/1948fa2b-b55a-4eb9-9ed2-e51ab018b44d/sample-image-04.jpg","thumbnail":"https://cold-na-phx-9.gofile.io/download/web/1948fa2b-b55a-4eb9-9ed2-e51ab018b44d/thumb_bd7c3d426afc606f58270f70b8b1963a"},"11e2000f-f439-4ae2-929c-9cae60fbee24":{"canAccess":true,"id":"11e2000f-f439-4ae2-929c-9cae60fbee24","parentFolder":"b0c56df6-a03f-4a6b-9d83-ab8855d55b24","type":"file","name":"sample-image-05.jpg","createTime":1781375828,"modTime":1781375828,"size":202748,"downloadCount":0,"md5":"5263d09e8456dcb625a7ab2371eea634","mimetype":"image/jpeg","servers":["cold-na-phx-3"],"serverSelected":"cold-na-phx-3","link":"https://cold-na-phx-3.gofile.io/download/web/11e2000f-f439-4ae2-929c-9cae60fbee24/sample-image-05.jpg","thumbnail":"https://cold-na-phx-3.gofile.io/download/web/11e2000f-f439-4ae2-929c-9cae60fbee24/thumb_5263d09e8456dcb625a7ab2371eea634"},"45365702-c4f5-464c-b887-e1df28bbcd9f":{"canAccess":true,"id":"45365702-c4f5-464c-b887-e1df28bbcd9f","parentFolder":"b0c56df6-a03f-4a6b-9d83-ab8855d55b24","type":"file","name":"sample-image-06.jpg","createTime":1781375828,"modTime":1781375828,"size":89101,"downloadCount":0,"md5":"af63b1719a3a755e84e57fd5eaedf31d","mimetype":"image/jpeg","servers":["cold-eu-par-2"],"serverSelected":"cold-eu-par-2","link":"https://cold-eu-par-2.gofile.io/download/web/45365702-c4f5-464c-b887-e1df28bbcd9f/sample-image-06.jpg","thumbnail":"https://cold-eu-par-2.gofile.io/download/web/45365702-c4f5-464c-b887-e1df28bbcd9f/thumb_af63b1719a3a755e84e57fd5eaedf31d"}}},"metadata":{"totalCount":6,"totalPages":1,"page":1,"pageSize":1000,"hasNextPage":false}}'
+      string: '{"status":"ok","data":{"canAccess":true,"id":"f53d5135-ffa7-43c5-90f8-50b69f227ac7","type":"folder","name":"images","createTime":1796377036,"modTime":1796377047,"code":"6qWDL0m8","public":true,"totalDownloadCount":7,"totalSize":1603583,"childrenCount":6,"children":{"d63ed3b1-1022-4d38-a5d1-a7322364e198":{"canAccess":true,"id":"d63ed3b1-1022-4d38-a5d1-a7322364e198","parentFolder":"f53d5135-ffa7-43c5-90f8-50b69f227ac7","type":"file","name":"sample-image-01.jpg","createTime":1796377037,"modTime":1796377037,"code":"QH1nWLdO","size":207558,"downloadCount":2,"md5":"4b9289c992138becd4c25261e644f5bd","mimetype":"image/jpeg","servers":["store-eu-par-9"],"serverSelected":"store-eu-par-9","link":"https://store-eu-par-9.gofile.io/download/web/d63ed3b1-1022-4d38-a5d1-a7322364e198/sample-image-01.jpg","thumbnail":"https://store-eu-par-9.gofile.io/download/web/d63ed3b1-1022-4d38-a5d1-a7322364e198/thumb_4b9289c992138becd4c25261e644f5bd"},"b390d36a-4fe5-486f-8b8d-906d999afac6":{"canAccess":true,"id":"b390d36a-4fe5-486f-8b8d-906d999afac6","parentFolder":"f53d5135-ffa7-43c5-90f8-50b69f227ac7","type":"file","name":"sample-image-02.jpg","createTime":1796377039,"modTime":1796377039,"code":"gyxOHgQw","size":405661,"downloadCount":1,"md5":"e02422661c2544bb16678a264c6b1204","mimetype":"image/jpeg","servers":["store-eu-par-12"],"serverSelected":"store-eu-par-12","link":"https://store-eu-par-12.gofile.io/download/web/b390d36a-4fe5-486f-8b8d-906d999afac6/sample-image-02.jpg","thumbnail":"https://store-eu-par-12.gofile.io/download/web/b390d36a-4fe5-486f-8b8d-906d999afac6/thumb_e02422661c2544bb16678a264c6b1204"},"bfaac753-b1b3-4c41-bdd0-25d549831115":{"canAccess":true,"id":"bfaac753-b1b3-4c41-bdd0-25d549831115","parentFolder":"f53d5135-ffa7-43c5-90f8-50b69f227ac7","type":"file","name":"sample-image-03.jpg","createTime":1796377041,"modTime":1796377041,"code":"hrJNB5qN","size":286359,"downloadCount":1,"md5":"693084a76c64e5355d174e08f98fb323","mimetype":"image/jpeg","servers":["store-eu-par-22"],"serverSelected":"store-eu-par-22","link":"https://store-eu-par-22.gofile.io/download/web/bfaac753-b1b3-4c41-bdd0-25d549831115/sample-image-03.jpg","thumbnail":"https://store-eu-par-22.gofile.io/download/web/bfaac753-b1b3-4c41-bdd0-25d549831115/thumb_693084a76c64e5355d174e08f98fb323"},"f5a06f94-4576-46c0-8f31-23f5694878fe":{"canAccess":true,"id":"f5a06f94-4576-46c0-8f31-23f5694878fe","parentFolder":"f53d5135-ffa7-43c5-90f8-50b69f227ac7","type":"file","name":"sample-image-04.jpg","createTime":1796377043,"modTime":1796377043,"code":"Z3pLgR62","size":412156,"downloadCount":1,"md5":"bd7c3d426afc606f58270f70b8b1963a","mimetype":"image/jpeg","servers":["store-eu-par-13"],"serverSelected":"store-eu-par-13","link":"https://store-eu-par-13.gofile.io/download/web/f5a06f94-4576-46c0-8f31-23f5694878fe/sample-image-04.jpg","thumbnail":"https://store-eu-par-13.gofile.io/download/web/f5a06f94-4576-46c0-8f31-23f5694878fe/thumb_bd7c3d426afc606f58270f70b8b1963a"},"c4a9a6c1-7c7b-4e8f-823c-b5907f49239b":{"canAccess":true,"id":"c4a9a6c1-7c7b-4e8f-823c-b5907f49239b","parentFolder":"f53d5135-ffa7-43c5-90f8-50b69f227ac7","type":"file","name":"sample-image-05.jpg","createTime":1796377045,"modTime":1796377045,"code":"fjOj4TaU","size":202748,"downloadCount":1,"md5":"5263d09e8456dcb625a7ab2371eea634","mimetype":"image/jpeg","servers":["store-eu-par-9"],"serverSelected":"store-eu-par-9","link":"https://store-eu-par-9.gofile.io/download/web/c4a9a6c1-7c7b-4e8f-823c-b5907f49239b/sample-image-05.jpg","thumbnail":"https://store-eu-par-9.gofile.io/download/web/c4a9a6c1-7c7b-4e8f-823c-b5907f49239b/thumb_5263d09e8456dcb625a7ab2371eea634"},"ad9af299-87e2-440f-b8b4-f26a308819fc":{"canAccess":true,"id":"ad9af299-87e2-440f-b8b4-f26a308819fc","parentFolder":"f53d5135-ffa7-43c5-90f8-50b69f227ac7","type":"file","name":"sample-image-06.jpg","createTime":1796377047,"modTime":1796377047,"code":"9Yf14kWZ","size":89101,"downloadCount":1,"md5":"af63b1719a3a755e84e57fd5eaedf31d","mimetype":"image/jpeg","servers":["store-eu-par-12"],"serverSelected":"store-eu-par-12","link":"https://store-eu-par-12.gofile.io/download/web/ad9af299-87e2-440f-b8b4-f26a308819fc/sample-image-06.jpg","thumbnail":"https://store-eu-par-12.gofile.io/download/web/ad9af299-87e2-440f-b8b4-f26a308819fc/thumb_af63b1719a3a755e84e57fd5eaedf31d"}}},"metadata":{"totalCount":6,"totalPages":1,"page":1,"pageSize":1000,"hasNextPage":false}}'
     headers:
       Access-Control-Allow-Credentials:
       - 'true'
@@ -107,6 +107,8 @@ interactions:
       - GET, POST, OPTIONS, PUT, DELETE, HEAD
       Access-Control-Allow-Origin:
       - https://gofile.io
+      Access-Control-Expose-Headers:
+      - Date
       Connection:
       - keep-alive
       Content-Security-Policy:
@@ -115,16 +117,14 @@ interactions:
         ''self'';script-src-attr ''none'';style-src ''self'' https: ''unsafe-inline'';upgrade-insecure-requests'
       Content-Type:
       - application/json; charset=utf-8
-      Cross-Origin-Embedder-Policy:
-      - require-corp
       Cross-Origin-Opener-Policy:
       - same-origin
       Cross-Origin-Resource-Policy:
       - cross-origin
       Date:
-      - Sat, 13 Jun 2026 19:13:17 GMT
+      - Fri, 04 Dec 2026 09:39:45 GMT
       ETag:
-      - W/"1095-VP+2GAvX1tpRC7xN5K1eMiFn4x0"
+      - W/"1127-7LMdGefmCowN2cFBsk55DGBf3Jg"
       Origin-Agent-Cluster:
       - ?1
       Referrer-Policy:
@@ -132,7 +132,7 @@ interactions:
       Server:
       - nginx
       Strict-Transport-Security:
-      - max-age=15552000; includeSubDomains
+      - max-age=31536000; includeSubDomains
       - max-age=63072000; includeSubDomains
       Transfer-Encoding:
       - chunked
@@ -151,7 +151,7 @@ interactions:
       X-XSS-Protection:
       - '0'
       content-length:
-      - '4245'
+      - '4391'
     status:
       code: 200
       message: OK

@@ -15,6 +15,14 @@ def _strip_query(url: str) -> str:
     return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
 
 
+def _mask_cookie(headers: dict[str, str]) -> dict[str, str]:
+    """Keep the cookie names and hide their values, which are per-session tokens."""
+    if "Cookie" not in headers:
+        return headers
+    names = [part.split("=", 1)[0] for part in headers["Cookie"].split("; ")]
+    return {**headers, "Cookie": "; ".join(f"{name}=..." for name in names)}
+
+
 def normalize_items(items: list[DownloadItem]) -> list[dict[str, object]]:
     """Render extracted items into a stable, snapshot-friendly shape."""
     return [
@@ -23,7 +31,7 @@ def normalize_items(items: list[DownloadItem]) -> list[dict[str, object]]:
             "filename": item.filename,
             "collection_name": item.collection_name,
             "source_id": item.source_id,
-            "headers": item.headers,
+            "headers": _mask_cookie(item.headers),
             "size_bytes": item.size_bytes,
         }
         for item in items

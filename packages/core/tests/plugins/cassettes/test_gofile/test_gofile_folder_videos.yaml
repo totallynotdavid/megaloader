@@ -17,12 +17,12 @@ interactions:
       X-BL:
       - en-US
       X-Website-Token:
-      - 79561537131b7b76ba384dcda63dd0bbf619dee288f761d61951aa46e5bb51a2
+      - 69abe62d5d3f73f435e72754496f95b357c8c25c2c87333e0394110983c4b40e
     method: GET
-    uri: https://api.gofile.io/contents/5yk4TR?contentFilter=&sortField=name&sortDirection=1&pageSize=1000&page=1
+    uri: https://api.gofile.io/contents/C0O2lbPD?page=1&pageSize=1000&sortDirection=1&sortField=name
   response:
     body:
-      string: '{"status":"ok","data":{"canAccess":true,"id":"c9265dbc-7326-4dfa-a1dc-f0c1d6094f2f","type":"folder","name":"videos","createTime":1781370103,"modTime":1781370127,"code":"5yk4TR","public":true,"totalDownloadCount":0,"totalSize":14273419,"childrenCount":4,"children":{"61e60fb5-7434-44ac-a881-690eec38e3fd":{"canAccess":true,"id":"61e60fb5-7434-44ac-a881-690eec38e3fd","parentFolder":"c9265dbc-7326-4dfa-a1dc-f0c1d6094f2f","type":"file","name":"sample-video-bunny.webm","createTime":1781370125,"modTime":1781370125,"size":5243523,"downloadCount":0,"md5":"c16088bd389a6aba983ad3357c75f979","mimetype":"video/webm","servers":["cold-na-phx-10"],"serverSelected":"cold-na-phx-10","link":"https://cold-na-phx-10.gofile.io/download/web/61e60fb5-7434-44ac-a881-690eec38e3fd/sample-video-bunny.webm","thumbnail":"https://cold-na-phx-10.gofile.io/download/web/61e60fb5-7434-44ac-a881-690eec38e3fd/thumb_c16088bd389a6aba983ad3357c75f979"},"211db1dd-cfb3-437c-bced-d10aad91c6d6":{"canAccess":true,"id":"211db1dd-cfb3-437c-bced-d10aad91c6d6","parentFolder":"c9265dbc-7326-4dfa-a1dc-f0c1d6094f2f","type":"file","name":"sample-video-jellyfish.mkv","createTime":1781370124,"modTime":1781370124,"size":5207169,"downloadCount":0,"md5":"8fbea07bbfde4d7d4909885d649cea53","mimetype":"video/x-matroska","servers":["cold-na-phx-4"],"serverSelected":"cold-na-phx-4","link":"https://cold-na-phx-4.gofile.io/download/web/211db1dd-cfb3-437c-bced-d10aad91c6d6/sample-video-jellyfish.mkv","thumbnail":"https://cold-na-phx-4.gofile.io/download/web/211db1dd-cfb3-437c-bced-d10aad91c6d6/thumb_8fbea07bbfde4d7d4909885d649cea53"},"30e3fbe4-5c5d-4e0a-96c8-bdab43b61d8c":{"canAccess":true,"id":"30e3fbe4-5c5d-4e0a-96c8-bdab43b61d8c","parentFolder":"c9265dbc-7326-4dfa-a1dc-f0c1d6094f2f","type":"file","name":"sample-video-planet.mov","createTime":1781370126,"modTime":1781370126,"size":2247200,"downloadCount":0,"md5":"a83042765f254adccb53cb1e455c1733","mimetype":"video/quicktime","servers":["cold-na-phx-3"],"serverSelected":"cold-na-phx-3","link":"https://cold-na-phx-3.gofile.io/download/web/30e3fbe4-5c5d-4e0a-96c8-bdab43b61d8c/sample-video-planet.mov","thumbnail":"https://cold-na-phx-3.gofile.io/download/web/30e3fbe4-5c5d-4e0a-96c8-bdab43b61d8c/thumb_a83042765f254adccb53cb1e455c1733"},"1e61362f-aaa5-4efa-b7cc-6cb0d04e0b82":{"canAccess":true,"id":"1e61362f-aaa5-4efa-b7cc-6cb0d04e0b82","parentFolder":"c9265dbc-7326-4dfa-a1dc-f0c1d6094f2f","type":"file","name":"sample-video-rick.mp4","createTime":1781370127,"modTime":1781370127,"size":1575527,"downloadCount":0,"md5":"6dc2f9747c8f4fbbeafd99e711b9b5d1","mimetype":"video/mp4","servers":["cold-na-phx-4"],"serverSelected":"cold-na-phx-4","link":"https://cold-na-phx-4.gofile.io/download/web/1e61362f-aaa5-4efa-b7cc-6cb0d04e0b82/sample-video-rick.mp4","thumbnail":"https://cold-na-phx-4.gofile.io/download/web/1e61362f-aaa5-4efa-b7cc-6cb0d04e0b82/thumb_6dc2f9747c8f4fbbeafd99e711b9b5d1"}}},"metadata":{"totalCount":4,"totalPages":1,"page":1,"pageSize":1000,"hasNextPage":false}}'
+      string: '{"status":"ok","data":{"canAccess":true,"id":"b1579ea3-8812-46a0-8432-935a5fc13dd0","type":"folder","name":"videos","createTime":1796377051,"modTime":1796377090,"code":"C0O2lbPD","public":true,"totalDownloadCount":4,"totalSize":14273419,"childrenCount":4,"children":{"feeea322-6990-4edf-9071-38a7c00aee9b":{"canAccess":true,"id":"feeea322-6990-4edf-9071-38a7c00aee9b","parentFolder":"b1579ea3-8812-46a0-8432-935a5fc13dd0","type":"file","name":"sample-video-bunny.webm","createTime":1796377051,"modTime":1796377051,"code":"dyUwlZAL","size":5243523,"downloadCount":1,"md5":"c16088bd389a6aba983ad3357c75f979","mimetype":"video/webm","servers":["store-eu-par-12"],"serverSelected":"store-eu-par-12","link":"https://store-eu-par-12.gofile.io/download/web/feeea322-6990-4edf-9071-38a7c00aee9b/sample-video-bunny.webm","thumbnail":"https://store-eu-par-12.gofile.io/download/web/feeea322-6990-4edf-9071-38a7c00aee9b/thumb_c16088bd389a6aba983ad3357c75f979"},"9bd3ae27-6d6e-4ab6-8c1a-faf682ddcae1":{"canAccess":true,"id":"9bd3ae27-6d6e-4ab6-8c1a-faf682ddcae1","parentFolder":"b1579ea3-8812-46a0-8432-935a5fc13dd0","type":"file","name":"sample-video-jellyfish.mkv","createTime":1796377055,"modTime":1796377055,"code":"lH3Zlwxu","size":5207169,"downloadCount":1,"md5":"8fbea07bbfde4d7d4909885d649cea53","mimetype":"video/matroska","servers":["store-eu-par-10"],"serverSelected":"store-eu-par-10","link":"https://store-eu-par-10.gofile.io/download/web/9bd3ae27-6d6e-4ab6-8c1a-faf682ddcae1/sample-video-jellyfish.mkv","thumbnail":"https://store-eu-par-10.gofile.io/download/web/9bd3ae27-6d6e-4ab6-8c1a-faf682ddcae1/thumb_8fbea07bbfde4d7d4909885d649cea53"},"ea04e5f0-70b0-4f02-8ef0-6ec3106fef5b":{"canAccess":true,"id":"ea04e5f0-70b0-4f02-8ef0-6ec3106fef5b","parentFolder":"b1579ea3-8812-46a0-8432-935a5fc13dd0","type":"file","name":"sample-video-planet.mov","createTime":1796377078,"modTime":1796377078,"code":"rRkQj50p","size":2247200,"downloadCount":1,"md5":"a83042765f254adccb53cb1e455c1733","mimetype":"video/quicktime","servers":["store-eu-par-13"],"serverSelected":"store-eu-par-13","link":"https://store-eu-par-13.gofile.io/download/web/ea04e5f0-70b0-4f02-8ef0-6ec3106fef5b/sample-video-planet.mov","thumbnail":"https://store-eu-par-13.gofile.io/download/web/ea04e5f0-70b0-4f02-8ef0-6ec3106fef5b/thumb_a83042765f254adccb53cb1e455c1733"},"fb42d4df-5c48-47d9-a612-e8e21b0f5bb9":{"canAccess":true,"id":"fb42d4df-5c48-47d9-a612-e8e21b0f5bb9","parentFolder":"b1579ea3-8812-46a0-8432-935a5fc13dd0","type":"file","name":"sample-video-rick.mp4","createTime":1796377090,"modTime":1796377090,"code":"dsy8OsF7","size":1575527,"downloadCount":1,"md5":"6dc2f9747c8f4fbbeafd99e711b9b5d1","mimetype":"video/mp4","servers":["store-eu-par-22"],"serverSelected":"store-eu-par-22","link":"https://store-eu-par-22.gofile.io/download/web/fb42d4df-5c48-47d9-a612-e8e21b0f5bb9/sample-video-rick.mp4","thumbnail":"https://store-eu-par-22.gofile.io/download/web/fb42d4df-5c48-47d9-a612-e8e21b0f5bb9/thumb_6dc2f9747c8f4fbbeafd99e711b9b5d1"}}},"metadata":{"totalCount":4,"totalPages":1,"page":1,"pageSize":1000,"hasNextPage":false}}'
     headers:
       Access-Control-Allow-Credentials:
       - 'true'
@@ -32,6 +32,8 @@ interactions:
       - GET, POST, OPTIONS, PUT, DELETE, HEAD
       Access-Control-Allow-Origin:
       - https://gofile.io
+      Access-Control-Expose-Headers:
+      - Date
       Connection:
       - keep-alive
       Content-Security-Policy:
@@ -40,16 +42,14 @@ interactions:
         ''self'';script-src-attr ''none'';style-src ''self'' https: ''unsafe-inline'';upgrade-insecure-requests'
       Content-Type:
       - application/json; charset=utf-8
-      Cross-Origin-Embedder-Policy:
-      - require-corp
       Cross-Origin-Opener-Policy:
       - same-origin
       Cross-Origin-Resource-Policy:
       - cross-origin
       Date:
-      - Sat, 13 Jun 2026 19:13:26 GMT
+      - Fri, 04 Dec 2026 09:39:46 GMT
       ETag:
-      - W/"bb7-V5ReK3QBtc7rF16y+W/q0fPblfE"
+      - W/"c1b-V9SfgCpesBYvVNMpyTRswE/j7Ds"
       Origin-Agent-Cluster:
       - ?1
       Referrer-Policy:
@@ -57,7 +57,7 @@ interactions:
       Server:
       - nginx
       Strict-Transport-Security:
-      - max-age=15552000; includeSubDomains
+      - max-age=31536000; includeSubDomains
       - max-age=63072000; includeSubDomains
       Transfer-Encoding:
       - chunked
@@ -76,7 +76,7 @@ interactions:
       X-XSS-Protection:
       - '0'
       content-length:
-      - '2999'
+      - '3099'
     status:
       code: 200
       message: OK
