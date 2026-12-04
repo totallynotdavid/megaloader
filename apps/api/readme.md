@@ -45,7 +45,7 @@ Checks that a URL's domain is allowed and has a plugin.
 ```console
 $ curl -s localhost:8000/validate -H 'content-type: application/json' \
     -d '{"url": "https://pixeldrain.com/u/abc123"}'
-{"supported":true,"domain":"pixeldrain.com","plugin":"PixelDrain"}
+{"supported":true,"domain":"pixeldrain.com","plugin":"pixeldrain"}
 ```
 
 ### `POST /download`

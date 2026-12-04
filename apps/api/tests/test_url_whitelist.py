@@ -33,6 +33,7 @@ def test_whitelisted_host_is_accepted_whatever_the_port_or_case(
 
     assert response.status_code == 200
     assert response.json()["domain"] == "pixeldrain.com"
+    assert response.json()["plugin"] == "pixeldrain"
 
 
 @pytest.mark.parametrize(

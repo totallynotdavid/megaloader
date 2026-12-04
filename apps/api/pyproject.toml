@@ -3,7 +3,7 @@ name = "megaloader-api"
 version = "0.1.0"
 description = "FastAPI demo for Megaloader core library"
 readme = "readme.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "Apache-2.0"
 
 authors = [
@@ -17,7 +17,7 @@ dependencies = [
     "requests>=2.34.2",
     "chardet>=7.7.0", # Prevents uvicorn from warning about the missing dependency.
     "httpx2>=2.14.0",
-    "megaloader>=0.1.0",
+    "megaloader>=0.4.0",
 ]
 
 [project.optional-dependencies]

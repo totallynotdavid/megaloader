@@ -36,7 +36,7 @@ def validate_url(domain: str) -> tuple[bool, str | None]:
         return False, None
 
     is_allowed = domain in ALLOWED_DOMAINS
-    plugin_name = plugin_class.__name__
+    plugin_name = plugin_class.name
 
     logger.debug(
         "URL validation complete",
