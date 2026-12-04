@@ -44,9 +44,10 @@ profile image as `avatar.<ext>` and the cover as `cover.<ext>` when the user has
 them. Artwork items carry a `Referer` header.
 
 **Rule34.** One post when the URL has `id`. Otherwise every post matching
-`tags`, with the sorted tags joined by `_` as `collection_name`. With both
-`api_key` and `user_id` the plugin uses the site's API. Without them it reads
-the listing pages, 42 posts per page.
+`tags`, with the sorted tags joined by `_` as `collection_name`. The plugin
+reads only the site's API, 1000 posts per page, so it needs `api_key` and
+`user_id`. The site answers its HTML pages with a CAPTCHA, and its API refuses
+requests without a key.
 
 **Thothub.TO.** Videos, albums, and models. A model URL yields the model's
 videos, with the model name as `collection_name`. Videos carry a `Referer`

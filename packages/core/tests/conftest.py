@@ -7,6 +7,9 @@ import pytest
 # Scrubbed before a cassette is written so recordings are safe to commit and
 # stay stable across re-records (auth tokens churn, identity does not).
 _SENSITIVE_HEADERS = ("authorization", "cookie", "x-api-key", "x-api-token")
+# Query parameters that carry credentials. vcrpy replaces them on the recorded
+# request and on the replayed one, so a replay matches with any value.
+_SENSITIVE_PARAMS = ("api_key", "user_id")
 
 
 def _scrub_response(response: dict[str, Any]) -> dict[str, Any]:
@@ -34,6 +37,7 @@ def vcr_config() -> dict[str, Any]:
     return {
         "match_on": ["method", "scheme", "host", "port", "path", "query", "body"],
         "filter_headers": list(_SENSITIVE_HEADERS),
+        "filter_query_parameters": [(name, "REDACTED") for name in _SENSITIVE_PARAMS],
         "before_record_response": _scrub_response,
         # Store decoded bodies so cassettes are readable and replay does not
         # depend on the original content-encoding.

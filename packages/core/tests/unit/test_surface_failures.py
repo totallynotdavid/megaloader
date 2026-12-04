@@ -107,6 +107,40 @@ def test_rule34_api_empty_page_ends_pagination() -> None:
     assert list(_rule34_api().extract(fake_fetcher(routes))) == []
 
 
+@pytest.mark.unit
+def test_rule34_without_credentials_raises_before_any_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("RULE34_API_KEY", raising=False)
+    monkeypatch.delenv("RULE34_USER_ID", raising=False)
+
+    with pytest.raises(ExtractionError) as excinfo:
+        _run(Rule34(_RULE34_LISTING), {})
+
+    assert excinfo.value.category == "auth"
+    assert "RULE34_API_KEY" in excinfo.value.detail
+
+
+@pytest.mark.unit
+def test_rule34_single_post_reads_one_api_page() -> None:
+    requests_seen: list[Request] = []
+    body = '<posts count="1"><post id="7" file_url="https://img.rule34.xxx/a.jpg"/></posts>'
+
+    def fetch(request: Request) -> Response:
+        requests_seen.append(request)
+        return Response(request.url, 200, body, body.encode())
+
+    plugin = Rule34(
+        "https://rule34.xxx/index.php?page=post&s=view&id=7", api_key="k", user_id="1"
+    )
+    items = list(plugin.extract(fetch))
+
+    assert [(i.source_id, i.collection_name) for i in items] == [("7", "post_7")]
+    assert len(requests_seen) == 1
+    assert requests_seen[0].params is not None
+    assert requests_seen[0].params["id"] == "7"
+
+
 _BUNKR_FILE = "https://bunkr.si/f/abc"
 _BUNKR_API = Bunkr.API_BASE
 _BUNKR_PAGE = (
