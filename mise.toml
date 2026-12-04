@@ -96,11 +96,11 @@ description = "Re-fetch every plugin fixture through the proxy, refresh cassette
 run = "uv run --all-packages --extra dev pytest -vv -rA --log-cli-level=INFO packages/core/tests/plugins --record-mode=rewrite --snapshot-update"
 
 [tasks."test:live"]
-description = "Re-fetch plugin fixtures and compare snapshots without updating them"
-run = "uv run --all-packages --extra dev pytest -vv -rA --log-cli-level=INFO packages/core/tests/plugins --record-mode=rewrite"
+description = "Re-fetch plugin fixtures and compare snapshots without updating them; a failed test runs once more through a fresh proxy exit"
+run = "uv run --all-packages --extra dev pytest -vv -rA --log-cli-level=INFO packages/core/tests/plugins --record-mode=rewrite --reruns 1"
 
 [tasks."fixtures:ping"]
-description = "Download every sample upload in full, which keeps them alive and proves the links work"
+description = "Check that every sample upload still serves the samples; downloads keep Gofile's alive"
 run = "uv run --all-packages --extra dev python scripts/fixtures.py ping"
 
 [tasks."fixtures:upload"]

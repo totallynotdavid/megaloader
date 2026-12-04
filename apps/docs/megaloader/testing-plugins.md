@@ -143,24 +143,28 @@ debugging a live site. It accepts `-X`, headers, cookies, and `--no-proxy`.
 
 ## Continuous integration
 
-| Workflow   | Runs                                                                                                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ci.yml`   | The offline suite with `--block-network`.                                                                                                                                            |
-| `live.yml` | A weekly run that downloads every sample upload and re-records the plugin cassettes against the live sites without updating snapshots. A snapshot mismatch means a platform changed. |
+| Workflow   | Runs                                                                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`   | The offline suite with `--block-network`.                                                                                                                                         |
+| `live.yml` | A weekly run that checks every sample upload and re-records the plugin cassettes against the live sites without updating snapshots. A snapshot mismatch means a platform changed. |
 
 `ci.yml` runs on every push and pull request. A stale or missing cassette fails
 there instead of reaching a live site. `live.yml` runs on a schedule or when you
 start it by hand. It never runs on a pull request, so a failure tells the
 maintainers without blocking one. Its `keepalive` job runs
-`mise run fixtures:ping`, whose full downloads stop Pixeldrain and Gofile from
-deleting the sample uploads. Its `drift` job runs `mise run test:live`, which
-compares the re-recorded items with the committed snapshots without updating
-them. Its `gofile-salt` job runs `mise run gofile:salt`, which reads the salt in
-Gofile's website-token script and fails when it differs from `BUILTIN_SALT` in
-the Gofile plugin. The job has no secrets, because it runs Gofile's own script.
-When any job fails, the run opens an issue titled "Live drift check failed", or
-comments on the open one. A rotated salt puts the new value in the issue: set
-`BUILTIN_SALT` to it and release core. A failed ping means a host lost the
-uploads: publish them again with `mise run fixtures:upload` (see
-`scripts/readme.md`). A failed drift check means a site changed: run
-`mise run test-record` locally and review the snapshot diff.
+`mise run fixtures:ping`, whose full downloads stop Gofile from deleting the
+sample uploads. It checks Pixeldrain through the API instead, because downloads
+with no page views get a file blocked as hotlinked, and it fails two weeks
+before Pixeldrain's 60-day expiry. Its `drift` job runs `mise run test:live`,
+which compares the re-recorded items with the committed snapshots without
+updating them. A failed test runs once more through a fresh proxy exit, because
+some exits are refused by a site or present the wrong certificate. A changed
+site fails both times. Its `gofile-salt` job runs `mise run gofile:salt`, which
+reads the salt in Gofile's website-token script and fails when it differs from
+`BUILTIN_SALT` in the Gofile plugin. The job has no secrets, because it runs
+Gofile's own script. When any job fails, the run opens an issue titled "Live
+drift check failed", or comments on the open one. A rotated salt puts the new
+value in the issue: set `BUILTIN_SALT` to it and release core. A failed ping
+means a host lost the uploads: publish them again with
+`mise run fixtures:upload` (see `scripts/readme.md`). A failed drift check means
+a site changed: run `mise run test-record` locally and review the snapshot diff.

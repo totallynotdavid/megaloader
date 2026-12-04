@@ -1,5 +1,7 @@
+import hashlib
 import importlib.util
 
+from datetime import datetime, timezone
 from pathlib import Path
 from types import ModuleType
 
@@ -82,3 +84,74 @@ def test_ping_reports_a_deleted_upload(sample_dir: Path) -> None:
 
     assert result.problem == "RuntimeError: 404: v"
     assert fixtures.report([result]) == "FAIL host videos v: RuntimeError: 404: v"
+
+
+NOW = datetime(2026, 12, 4, tzinfo=timezone.utc)
+
+
+def pixeldrain_record(
+    content: bytes, last_view: str = "2026-12-04T09:57:53.87Z"
+) -> dict[str, object]:
+    return {
+        "hash_sha256": hashlib.sha256(content).hexdigest(),
+        "size": len(content),
+        "date_last_view": last_view,
+    }
+
+
+def no_extract(url: str) -> list[DownloadItem]:
+    raise AssertionError(f"extracted {url}")
+
+
+@pytest.mark.unit
+def test_ping_checks_pixeldrain_without_downloading(sample_dir: Path) -> None:
+    records = {
+        "l": [pixeldrain_record(b"x" * 5), pixeldrain_record(b"x" * 3)],
+        "u": [pixeldrain_record(b"x" * 3)],
+    }
+
+    results = fixtures.ping(
+        {"pixeldrain": {"images": "l", "single_file": "u"}},
+        sample_dir,
+        extractor=no_extract,
+        lister=records.__getitem__,
+        now=NOW,
+    )
+
+    assert [(r.key, r.problem, r.files, r.size) for r in results] == [
+        ("images", None, 2, 8),
+        ("single_file", None, 1, 3),
+    ]
+
+
+@pytest.mark.unit
+def test_ping_reports_a_replaced_pixeldrain_file(sample_dir: Path) -> None:
+    records = {"v": [pixeldrain_record(b"y" * 7)]}
+
+    (result,) = fixtures.ping(
+        {"pixeldrain": {"videos": "v"}},
+        sample_dir,
+        lister=records.__getitem__,
+        now=NOW,
+    )
+
+    assert result.problem is not None
+    assert result.problem.startswith("hashes differ from videos/")
+
+
+@pytest.mark.unit
+def test_ping_warns_two_weeks_before_pixeldrain_deletes_the_files(
+    sample_dir: Path,
+) -> None:
+    records = {"v": [pixeldrain_record(b"x" * 7, "2026-10-18T08:00:00.1Z")]}
+
+    (result,) = fixtures.ping(
+        {"pixeldrain": {"videos": "v"}},
+        sample_dir,
+        lister=records.__getitem__,
+        now=NOW,
+    )
+
+    assert result.problem == (
+        "Pixeldrain deletes these files on 2026-12-17; upload them again"
+    )
