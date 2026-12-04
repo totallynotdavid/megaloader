@@ -99,6 +99,14 @@ run = "uv run --all-packages --extra dev pytest -vv -rA --log-cli-level=INFO pac
 description = "Re-fetch plugin fixtures and compare snapshots without updating them"
 run = "uv run --all-packages --extra dev pytest -vv -rA --log-cli-level=INFO packages/core/tests/plugins --record-mode=rewrite"
 
+[tasks."fixtures:ping"]
+description = "Download every sample upload in full, which keeps them alive and proves the links work"
+run = "uv run --all-packages --extra dev python scripts/fixtures.py ping"
+
+[tasks."fixtures:upload"]
+description = "Publish the samples again to one host and rewrite its links (e.g. mise run fixtures:upload -- pixeldrain)"
+run = "uv run --all-packages --extra dev python scripts/fixtures.py upload"
+
 [tasks.proxy-probe]
 description = "Make an ad-hoc request through the rotating proxy (e.g. mise run proxy-probe -- <url> -X POST)"
 run = "uv run --all-packages --extra dev --env-file .env python -m tests.plugins.probe"
