@@ -94,9 +94,9 @@ hundreds of pages makes a large, brittle cassette. Cover its pagination with a
 
 ## Record a cassette
 
-Recording sends real requests, so it goes through a rotating Geonode proxy that
-gives each test its own exit IP. Put these values in the environment or in
-`.env` at the repository root:
+Recording sends real requests. When these values are in the environment or in
+`.env` at the repository root, each test goes out through its own exit IP on a
+rotating Geonode proxy:
 
 ```bash
 GEONODE_USERNAME=...
@@ -105,7 +105,9 @@ GEONODE_HOST=...
 GEONODE_PORT_RANGE=10000-10100
 ```
 
-A recording run fails when one is missing. Replay never reads them.
+Without them, recording goes out directly and warns once per test. The fixtures
+are small, so a direct run stays under the sites' rate limits. Replay never
+reads them.
 
 Record every plugin and update the snapshots:
 
