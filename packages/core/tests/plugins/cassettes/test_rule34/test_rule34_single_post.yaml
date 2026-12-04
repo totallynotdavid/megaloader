@@ -1,0 +1,55 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+    method: GET
+    uri: https://api.rule34.xxx/index.php?api_key=REDACTED&id=15121890&page=dapi&q=index&s=post&user_id=REDACTED
+  response:
+    body:
+      string: '<?xml version="1.0" encoding="UTF-8"?><posts count="1" offset="0"><post
+        height="1024" score="70" file_url="https://api-cdn.rule34.xxx/images/3485/854ef84384124ac5756f712470d25d1a.jpeg"
+        parent_id="" sample_url="https://api-cdn.rule34.xxx/images/3485/854ef84384124ac5756f712470d25d1a.jpeg"
+        sample_width="1024" sample_height="1024" preview_url="https://api-cdn.rule34.xxx/thumbnails/3485/thumbnail_854ef84384124ac5756f712470d25d1a.jpg"
+        rating="e" tags="ai_assisted ai_generated black_and_white breasts clone disembodied_hands
+        female junji_ito kokenaart monochrome multiple_females multiple_girls pubic_hair
+        pussy small_breasts tomie" id="15121890" width="1024" change="1760367328"
+        md5="854ef84384124ac5756f712470d25d1a" creator_id="5338942" has_children="false"
+        created_at="Mon Oct 13 16:55:28 +0200 2025" status="active" source="https://x.com/KokenaArt/status/1977749441474887806"
+        has_notes="false" has_comments="false" preview_width="150" preview_height="150"/>
+
+        </posts>'
+    headers:
+      CF-RAY:
+      - a649eed66c939530-LIM
+      Connection:
+      - keep-alive
+      Content-Type:
+      - text/xml;charset=UTF-8
+      Date:
+      - Fri, 04 Dec 2026 09:55:00 GMT
+      Server:
+      - cloudflare
+      Transfer-Encoding:
+      - chunked
+      access-control-allow-origin:
+      - '*'
+      alt-svc:
+      - h3=":443"; ma=86400
+      cf-cache-status:
+      - DYNAMIC
+      content-length:
+      - '969'
+      vary:
+      - Accept-Encoding
+    status:
+      code: 200
+      message: OK
+version: 1
