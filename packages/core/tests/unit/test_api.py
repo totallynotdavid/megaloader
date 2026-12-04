@@ -68,10 +68,7 @@ def test_a_registered_domain_covers_its_subdomains(host: str, name: str | None) 
     assert (plugin.name if plugin else None) == name
 
 
-_PIXELDRAIN_PAGE = (
-    '<script>window.viewer_data = {"type": "file", '
-    '"api_response": {"id": "abc", "name": "a.txt"}};</script>'
-)
+_PIXELDRAIN_FILE_INFO = '{"id": "abc", "name": "a.txt"}'
 
 
 @pytest.mark.unit
@@ -86,7 +83,9 @@ _PIXELDRAIN_PAGE = (
 def test_extract_resolves_the_plugin_from_the_host_alone(
     requests_mock: req_mock.Mocker, url: str
 ) -> None:
-    requests_mock.get(url, text=_PIXELDRAIN_PAGE)
+    requests_mock.get(
+        "https://pixeldrain.com/api/file/abc/info", text=_PIXELDRAIN_FILE_INFO
+    )
 
     items = list(extract(url))
 

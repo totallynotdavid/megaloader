@@ -361,17 +361,16 @@ def test_gofile_folder_entries_are_not_validated_as_files(gofile_guest: None) ->
     )
 
 
-_PIXELDRAIN = "https://pixeldrain.com/l/abc123"
-
-
-def _pixeldrain_page(viewer_data: str) -> dict[str, str]:
-    return {_PIXELDRAIN: f"<script>window.viewer_data = {viewer_data};</script>"}
+_PIXELDRAIN_LIST = "https://pixeldrain.com/l/abc123"
+_PIXELDRAIN_LIST_API = "https://pixeldrain.com/api/list/abc123"
+_PIXELDRAIN_FILE = "https://pixeldrain.com/u/xyz789"
+_PIXELDRAIN_FILE_API = "https://pixeldrain.com/api/file/xyz789/info"
 
 
 @pytest.mark.unit
-def test_pixeldrain_malformed_viewer_data_raises() -> None:
+def test_pixeldrain_list_that_is_not_json_raises() -> None:
     with pytest.raises(ExtractionError) as excinfo:
-        _run(PixelDrain(_PIXELDRAIN), _pixeldrain_page("{not json}"))
+        _run(PixelDrain(_PIXELDRAIN_LIST), {_PIXELDRAIN_LIST_API: "<html>"})
 
     assert excinfo.value.category == "protocol"
     assert isinstance(excinfo.value.cause, ValueError)
@@ -379,46 +378,69 @@ def test_pixeldrain_malformed_viewer_data_raises() -> None:
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    "viewer_data",
+    "payload",
     [
-        '{"type": "list", "api_response": {}}',
-        '{"type": "list", "api_response": {"files": [{"name": "a.jpg"}]}}',
-        '{"type": "list", "api_response": {"files": [{"id": "a"}]}}',
-        '{"type": "file", "api_response": {"name": "a.jpg"}}',
-        '{"type": "file", "api_response": {"id": "a"}}',
-        '{"type": "list", "api_response": {"files": {}}}',
-        '{"type": "list", "api_response": {"files": "a.jpg"}}',
-        '{"type": "list", "api_response": {"files": null}}',
-        '{"type": "list", "api_response": {"files": ["a.jpg"]}}',
-        '{"type": "list", "api_response": {"files": [null]}}',
-        '{"type": "list", "api_response": {"files": [[]]}}',
-        '{"type": "list", "api_response": "oops"}',
-        '{"type": "list", "api_response": null}',
+        {},
+        {"files": {}},
+        {"files": "a.jpg"},
+        {"files": None},
+        {"files": ["a.jpg"]},
+        {"files": [None]},
+        {"files": [{"name": "a.jpg"}]},
+        {"files": [{"id": "a"}]},
+        [],
+        "oops",
     ],
 )
-def test_pixeldrain_changed_viewer_data_raises(viewer_data: str) -> None:
+def test_pixeldrain_changed_list_response_raises(payload: object) -> None:
+    routes = {_PIXELDRAIN_LIST_API: json.dumps(payload)}
+
     with pytest.raises(ExtractionError) as excinfo:
-        _run(PixelDrain(_PIXELDRAIN), _pixeldrain_page(viewer_data))
+        _run(PixelDrain(_PIXELDRAIN_LIST), routes)
 
     assert excinfo.value.category == "protocol"
 
 
 @pytest.mark.unit
-def test_pixeldrain_filename_may_contain_the_viewer_data_terminator() -> None:
-    routes = _pixeldrain_page(
-        '{"type": "list", "api_response": {"files": [{"id": "a", "name": "x};y.txt"}]}}'
-    )
+@pytest.mark.parametrize("payload", [{}, {"name": "a.jpg"}, {"id": "a"}, []])
+def test_pixeldrain_changed_file_info_raises(payload: object) -> None:
+    routes = {_PIXELDRAIN_FILE_API: json.dumps(payload)}
 
-    items = list(PixelDrain(_PIXELDRAIN).extract(fake_fetcher(routes)))
+    with pytest.raises(ExtractionError) as excinfo:
+        _run(PixelDrain(_PIXELDRAIN_FILE), routes)
 
-    assert [item.filename for item in items] == ["x};y.txt"]
+    assert excinfo.value.category == "protocol"
 
 
 @pytest.mark.unit
 def test_pixeldrain_empty_list_is_an_empty_album() -> None:
-    routes = _pixeldrain_page('{"type": "list", "api_response": {"files": []}}')
+    routes = {_PIXELDRAIN_LIST_API: '{"title": "t", "files": []}'}
 
-    assert list(PixelDrain(_PIXELDRAIN).extract(fake_fetcher(routes))) == []
+    assert list(PixelDrain(_PIXELDRAIN_LIST).extract(fake_fetcher(routes))) == []
+
+
+@pytest.mark.unit
+def test_pixeldrain_list_items_take_the_list_title() -> None:
+    routes = {
+        _PIXELDRAIN_LIST_API: json.dumps(
+            {"title": "trip", "files": [{"id": "a", "name": "a.jpg", "size": 5}]}
+        )
+    }
+
+    items = list(PixelDrain(_PIXELDRAIN_LIST).extract(fake_fetcher(routes)))
+
+    assert [(i.collection_name, i.download_url, i.size_bytes) for i in items] == [
+        ("trip", "https://pixeldrain.com/api/file/a", 5)
+    ]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "url", ["https://pixeldrain.com/", "https://pixeldrain.com/x/abc"]
+)
+def test_pixeldrain_url_without_list_or_file_raises_value_error(url: str) -> None:
+    with pytest.raises(ValueError, match="expected /l/ or /u/"):
+        PixelDrain(url)
 
 
 @pytest.mark.unit
@@ -526,11 +548,13 @@ def test_pixeldrain_file_field_that_is_not_text_raises(
     field: str, value: object, shape: str
 ) -> None:
     entry = {"id": "a", "name": "a.jpg", field: value}
-    api_response = {"files": [entry]} if shape == "list" else entry
-    viewer_data = json.dumps({"type": shape, "api_response": api_response})
+    if shape == "list":
+        url, routes = _PIXELDRAIN_LIST, {_PIXELDRAIN_LIST_API: {"files": [entry]}}
+    else:
+        url, routes = _PIXELDRAIN_FILE, {_PIXELDRAIN_FILE_API: entry}
 
     with pytest.raises(ExtractionError) as excinfo:
-        _run(PixelDrain(_PIXELDRAIN), _pixeldrain_page(viewer_data))
+        _run(PixelDrain(url), {k: json.dumps(v) for k, v in routes.items()})
 
     assert excinfo.value.category == "protocol"
 
