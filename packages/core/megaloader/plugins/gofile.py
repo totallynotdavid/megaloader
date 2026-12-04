@@ -23,7 +23,9 @@ _token_cache: dict[str, str] = {}
 # gofile ships (obfuscated) in https://gofile.io/js/wt.obf.js. The salt changes
 # every few months. A stale salt makes /contents answer 401 error-notPremium;
 # GOFILE_SALT overrides the built-in value until a release carries the new one.
-_WEBSITE_TOKEN_SALT = os.getenv("GOFILE_SALT") or "12af056dacea0b"
+# `mise run gofile:salt` compares BUILTIN_SALT with the live script.
+BUILTIN_SALT = "12af056dacea0b"
+_WEBSITE_TOKEN_SALT = os.getenv("GOFILE_SALT") or BUILTIN_SALT
 _TIME_BUCKET_SECONDS = 14400
 _BROWSER_LANG = "en-US"
 # The website token hashes this exact user agent, so the request must send the

@@ -6,11 +6,15 @@ on:
     paths:
       - "**/*.py"
       - "**/pyproject.toml"
+      - ".github/codeql/**"
+      - ".github/workflows/**"
   pull_request:
     branches: ["master"]
     paths:
       - "**/*.py"
       - "**/pyproject.toml"
+      - ".github/codeql/**"
+      - ".github/workflows/**"
   schedule:
     - cron: "0 5 * * 3"
   workflow_dispatch:
@@ -35,6 +39,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           queries: security-extended
+          config-file: ./.github/codeql/codeql-config.yml
 
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:

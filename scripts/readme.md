@@ -75,3 +75,21 @@ its links in the manifest by hand.
 
 After an upload, run `mise run test-record` for that plugin and commit the
 manifest, cassettes and snapshots together.
+
+## gofile_salt.py
+
+Checks that `BUILTIN_SALT` in the Gofile plugin matches the salt gofile.io
+serves. Gofile rotates it every few months, and a stale salt makes every Gofile
+extraction fail with a 401.
+
+```bash
+mise run gofile:salt
+mise run gofile:salt -- --script saved-wt.obf.js
+```
+
+The salt is obfuscated and decoded at runtime, so `gofile_salt.js` runs
+`https://gofile.io/js/wt.obf.js` under Bun in a `node:vm` context and records
+the string its `generateWT` hashes. The salt is the last `::` field. It prints
+`Gofile salt unchanged` and exits 0, or names both salts and exits 1. `node:vm`
+is not a sandbox: run it where no secret is in reach. The weekly `live.yml` run
+does this in a job without secrets.

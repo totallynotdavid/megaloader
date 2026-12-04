@@ -155,8 +155,12 @@ maintainers without blocking one. Its `keepalive` job runs
 `mise run fixtures:ping`, whose full downloads stop Pixeldrain and Gofile from
 deleting the sample uploads. Its `drift` job runs `mise run test:live`, which
 compares the re-recorded items with the committed snapshots without updating
-them. When either job fails, the run opens an issue titled "Live drift check
-failed", or comments on the open one. A failed ping means a host lost the
+them. Its `gofile-salt` job runs `mise run gofile:salt`, which reads the salt in
+Gofile's website-token script and fails when it differs from `BUILTIN_SALT` in
+the Gofile plugin. The job has no secrets, because it runs Gofile's own script.
+When any job fails, the run opens an issue titled "Live drift check failed", or
+comments on the open one. A rotated salt puts the new value in the issue: set
+`BUILTIN_SALT` to it and release core. A failed ping means a host lost the
 uploads: publish them again with `mise run fixtures:upload` (see
 `scripts/readme.md`). A failed drift check means a site changed: run
 `mise run test-record` locally and review the snapshot diff.
