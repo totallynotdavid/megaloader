@@ -6,10 +6,9 @@ deletes a file after 60 days without a download of at least 10% of it, and
 Gofile deletes free content that is not downloaded. The byte counts must match
 the local sample files, so the check also proves the extracted links work.
 
-`upload` publishes the sample albums to Pixeldrain or Gofile and rewrites that
-host's links in the manifest. Bunkr and Cyberdrop accept uploads only from a
-logged-in account, through their dashboards, so they have no uploader. Cyberdrop
-also deletes files, so its ping fails until someone uploads the samples again.
+`upload` publishes the sample albums to Pixeldrain, Gofile or Cyberdrop and
+rewrites that host's links in the manifest. Bunkr accepts uploads only through
+its dashboard, so it has no uploader.
 """
 
 import argparse
@@ -22,6 +21,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import requests
 
@@ -40,6 +40,8 @@ TIMEOUT = 60
 PIXELDRAIN_API = "https://pixeldrain.com/api"
 GOFILE_API = "https://api.gofile.io"
 GOFILE_UPLOAD = "https://upload.gofile.io/uploadfile"
+CYBERDROP = "https://cyberdrop.cr"
+CYBERDROP_CHUNK = 5_000_000  # chunkSize from https://cyberdrop.cr/api/check
 
 Extractor = Callable[[str], Iterable[DownloadItem]]
 Downloader = Callable[[DownloadItem], int]
@@ -212,7 +214,114 @@ def upload_gofile(token: str | None, sample_dir: Path) -> dict[str, str]:
     return links
 
 
+def _cyberdrop_ok(response: requests.Response) -> dict[str, Any]:
+    body: dict[str, Any] = _json(response)
+    if not body.get("success"):
+        msg = f"cyberdrop answered {body.get('description')}"
+        raise RuntimeError(msg)
+    return body
+
+
+def _cyberdrop_album(session: requests.Session, name: str) -> tuple[int, str]:
+    """Return the id and identifier of the account's album called name, creating it."""
+    albums = _cyberdrop_ok(session.get(f"{CYBERDROP}/api/albums", timeout=TIMEOUT))
+    for album in albums["albums"]:
+        if album["name"] == name:
+            return album["id"], album["identifier"]
+    _cyberdrop_ok(
+        session.post(
+            f"{CYBERDROP}/api/albums",
+            json={"name": name, "description": "", "download": True, "public": True},
+            timeout=TIMEOUT,
+        )
+    )
+    return _cyberdrop_album(session, name)
+
+
+def _cyberdrop_file(
+    session: requests.Session, node: str, path: Path, album_id: int
+) -> str:
+    """Upload one file, in chunks when it is larger than one chunk.
+
+    The site refuses to finish a single-chunk upload, and takes a file larger
+    than a chunk only in chunks. Each chunk keeps the real filename, because the
+    site rejects a chunk whose name has no extension.
+    """
+    data = path.read_bytes()
+    if len(data) <= CYBERDROP_CHUNK:
+        body = _cyberdrop_ok(
+            session.post(
+                node,
+                headers={"albumid": str(album_id)},
+                files={"files[]": (path.name, data)},
+                timeout=TIMEOUT,
+            )
+        )
+        small_url: str = body["files"][0]["url"]
+        return small_url
+
+    uuid = str(uuid4())
+    chunks = [
+        data[i : i + CYBERDROP_CHUNK] for i in range(0, len(data), CYBERDROP_CHUNK)
+    ]
+    for index, chunk in enumerate(chunks):
+        _cyberdrop_ok(
+            session.post(
+                node,
+                data={
+                    "dzuuid": uuid,
+                    "dzchunkindex": index,
+                    "dztotalfilesize": len(data),
+                    "dzchunksize": CYBERDROP_CHUNK,
+                    "dztotalchunkcount": len(chunks),
+                    "dzchunkbyteoffset": index * CYBERDROP_CHUNK,
+                },
+                files={"files[]": (path.name, chunk)},
+                timeout=TIMEOUT,
+            )
+        )
+    body = _cyberdrop_ok(
+        session.post(
+            f"{node}/finishchunks",
+            json={
+                "files": [{"uuid": uuid, "original": path.name, "albumid": album_id}]
+            },
+            timeout=TIMEOUT,
+        )
+    )
+    url: str = body["files"][0]["url"]
+    return url
+
+
+def upload_cyberdrop(token: str, sample_dir: Path) -> dict[str, str]:
+    """Upload each album into the account's album of the same name.
+
+    Reusing the albums keeps their links stable when the site deletes the
+    files but not the albums.
+    """
+    session = requests.Session()
+    session.headers["token"] = token
+    node = _cyberdrop_ok(session.get(f"{CYBERDROP}/api/node", timeout=TIMEOUT))["url"]
+    links: dict[str, str] = {}
+    for album in ALBUMS:
+        album_id, identifier = _cyberdrop_album(session, album)
+        urls = [
+            _cyberdrop_file(session, node, path, album_id)
+            for path in album_files(sample_dir, album)
+        ]
+        links[album] = f"{CYBERDROP}/a/{identifier}"
+        if album == ALBUMS[0]:
+            links[SINGLE_FILE] = urls[0]
+    return links
+
+
 def upload(host: str, sample_dir: Path) -> dict[str, str]:
+    if host == "cyberdrop":
+        token = os.environ.get("CYBERDROP_TOKEN")
+        if not token:
+            msg = "set CYBERDROP_TOKEN from the dashboard; the site takes no guest uploads"
+            raise SystemExit(msg)
+        return upload_cyberdrop(token, sample_dir)
     if host == "pixeldrain":
         api_key = os.environ.get("PIXELDRAIN_API_KEY")
         if not api_key:
@@ -232,12 +341,15 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("ping", help="download every sample upload in full")
     upload_parser = commands.add_parser("upload", help="publish the samples again")
-    upload_parser.add_argument("host", choices=("pixeldrain", "gofile"))
+    upload_parser.add_argument("host", choices=("pixeldrain", "gofile", "cyberdrop"))
     args = parser.parse_args(argv)
 
     manifest = load_manifest(MANIFEST)
     if args.command == "upload":
-        manifest[args.host] = upload(args.host, SAMPLE_DIR)
+        links = upload(args.host, SAMPLE_DIR)
+        manifest[args.host] = {
+            k: links[k] for k in (*ALBUMS, SINGLE_FILE) if k in links
+        }
         MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n")
         print(json.dumps(manifest[args.host], indent=2))
         return 0

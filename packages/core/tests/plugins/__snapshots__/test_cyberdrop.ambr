@@ -101,12 +101,12 @@
   list([
     dict({
       'collection_name': None,
-      'download_url': 'https://k1-cd.cdn.gigachad-cdn.ru/api/file/d/ntY9Vvkh73rUB',
-      'filename': 'sample-image-01-LWQGC9I3.jpg',
+      'download_url': 'https://cdn.cyberdrop.cr/api/file/d/55CXRgH2VyU5H',
+      'filename': 'sample-image-01-aIs2PsxF.jpg',
       'headers': dict({
       }),
       'size_bytes': None,
-      'source_id': 'ntY9Vvkh73rUB',
+      'source_id': '55CXRgH2VyU5H',
     }),
   ])
 # ---

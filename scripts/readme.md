@@ -53,6 +53,7 @@ plugin tests record against these links.
 mise run fixtures:ping
 PIXELDRAIN_API_KEY=... mise run fixtures:upload -- pixeldrain
 GOFILE_TOKEN=... mise run fixtures:upload -- gofile
+CYBERDROP_TOKEN=... mise run fixtures:upload -- cyberdrop
 ```
 
 `ping` extracts every link and downloads each item in full. Pixeldrain and
@@ -61,12 +62,16 @@ counts must match the files in `packages/core/sample`, so a host that serves an
 error page fails the ping. It prints one line per link and exits 1 when any link
 fails.
 
-`upload` publishes the sample albums to Pixeldrain or Gofile and rewrites that
-host's links in the manifest. Pixeldrain needs an API key from its account page.
-Without `GOFILE_TOKEN`, Gofile creates a guest account and the script prints its
-token, which is the only way to manage those folders later. Bunkr and Cyberdrop
-take uploads only through their dashboards; update their links in the manifest
-by hand.
+`upload` publishes the sample albums to Pixeldrain, Gofile or Cyberdrop and
+rewrites that host's links in the manifest. Pixeldrain needs an API key from its
+account page. Without `GOFILE_TOKEN`, Gofile creates a guest account and the
+script prints its token, which is the only way to manage those folders later.
+Cyberdrop needs the token shown in its dashboard. It reuses the account's
+`images` and `videos` albums, so their links survive a re-upload. Uploading a
+file the account already holds returns that file and leaves it in its album.
+Cyberdrop's public album pages are cached on the server and can show 0 files for
+hours after an upload. Bunkr takes uploads only through its dashboard; update
+its links in the manifest by hand.
 
 After an upload, run `mise run test-record` for that plugin and commit the
 manifest, cassettes and snapshots together.
