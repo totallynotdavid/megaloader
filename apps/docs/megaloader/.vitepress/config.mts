@@ -12,12 +12,21 @@ export default defineConfig({
   cleanUrls: true,
   metaChunk: true,
 
+  // VitePress does not prefix head links with base, and without this link a
+  // browser asks for /favicon.ico at the domain root, outside the site.
+  head: [
+    [
+      "link",
+      { rel: "icon", type: "image/svg+xml", href: `${baseUrl}favicon.svg` },
+    ],
+  ],
+
   rewrites: {
     "readme.md": "index.md",
   },
 
   themeConfig: {
-    logo: "/logo.svg",
+    logo: { light: "/logo.svg", dark: "/logo-dark.svg" },
     nav: nav(),
     sidebar: sidebar(),
 

@@ -4,7 +4,14 @@ Run these from the repository root.
 
 ## generate-logo.py
 
-Writes the project logo to `apps/docs/megaloader/public/logo.svg`.
+Writes three files to `apps/docs/megaloader/public/` from one fixed random seed,
+so a rerun reproduces them:
+
+| File            | Use                                                        |
+| --------------- | ---------------------------------------------------------- |
+| `logo.svg`      | The nav logo in the light theme.                           |
+| `logo-dark.svg` | The nav logo in the dark theme.                            |
+| `favicon.svg`   | The browser tab icon. It follows the system colour scheme. |
 
 ```bash
 mise run generate-logo
