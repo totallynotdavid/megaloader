@@ -69,7 +69,7 @@ Megaloader only discovers files. Your code or the CLI downloads them. See
 ## Try it in the browser
 
 The demo below calls the hosted
-[API server](https://github.com/totallynotdavid/megaloader/tree/main/apps/api).
+[API server](https://github.com/totallynotdavid/megaloader/tree/master/apps/api).
 
 <ApiDemo />
 
