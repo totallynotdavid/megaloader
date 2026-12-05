@@ -192,4 +192,4 @@ it to `PLUGINS`.
 Then add the platform to [Platforms](platforms) and
 [Plugin options](plugin-options), add tests
 ([Testing plugins](testing-plugins)), and follow the
-[contributing guide](https://github.com/totallynotdavid/megaloader/blob/main/.github/CONTRIBUTING.md).
+[contributing guide](https://github.com/totallynotdavid/megaloader/blob/master/.github/CONTRIBUTING.md).

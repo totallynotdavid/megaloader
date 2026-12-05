@@ -15,8 +15,8 @@ on a hosting site. Use it from the command line or from Python.
 10. [Testing plugins](testing-plugins): unit tests, recorded tests, recording.
 
 The
-[API server](https://github.com/totallynotdavid/megaloader/blob/main/apps/api/readme.md)
+[API server](https://github.com/totallynotdavid/megaloader/blob/master/apps/api/readme.md)
 wraps the library in an HTTP service. The
-[architecture](https://github.com/totallynotdavid/megaloader/blob/main/docs/architecture.md)
+[architecture](https://github.com/totallynotdavid/megaloader/blob/master/docs/architecture.md)
 document maps the code. To change Megaloader, read the
-[contributing guide](https://github.com/totallynotdavid/megaloader/blob/main/.github/CONTRIBUTING.md).
+[contributing guide](https://github.com/totallynotdavid/megaloader/blob/master/.github/CONTRIBUTING.md).

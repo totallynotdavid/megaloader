@@ -35,7 +35,7 @@ export default defineConfig({
 
     editLink: {
       pattern:
-        "https://github.com/totallynotdavid/megaloader/edit/main/apps/docs/megaloader/:path",
+        "https://github.com/totallynotdavid/megaloader/edit/master/apps/docs/megaloader/:path",
       text: "Edit this page on GitHub",
     },
 
@@ -54,7 +54,7 @@ function nav(): DefaultTheme.NavItem[] {
     { text: "Manual", link: "/", activeMatch: "^/(?!$)" },
     {
       text: "Contributing",
-      link: "https://github.com/totallynotdavid/megaloader/blob/main/.github/CONTRIBUTING.md",
+      link: "https://github.com/totallynotdavid/megaloader/blob/master/.github/CONTRIBUTING.md",
     },
     {
       text: "PyPI",
