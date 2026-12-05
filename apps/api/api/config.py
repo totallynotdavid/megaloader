@@ -4,7 +4,7 @@ import sys
 
 from typing import Literal
 
-from api.formatters import EscapingFormatter
+from api.formatters import EscapingFormatter, JSONFormatter
 
 
 MAX_SIZE_MB = float(os.getenv("API_MAX_SIZE_MB", "4.0"))
@@ -55,27 +55,6 @@ def configure_logging() -> None:
     handler = logging.StreamHandler(sys.stdout)
 
     if LOG_FORMAT == "json":
-        import json
-
-        class JSONFormatter(logging.Formatter):
-            def format(self, record: logging.LogRecord) -> str:
-                log_data = {
-                    "timestamp": self.formatTime(record),
-                    "level": record.levelname,
-                    "logger": record.name,
-                    "message": record.getMessage(),
-                }
-
-                if record.exc_info:
-                    log_data["exception"] = self.formatException(record.exc_info)
-
-                for key in ["client_ip", "url", "domain", "status_code"]:
-                    if hasattr(record, key):
-                        log_data[key] = getattr(record, key)
-
-                # json.dumps encodes newlines as \n, so injection is not possible here.
-                return json.dumps(log_data)
-
         handler.setFormatter(JSONFormatter())
     else:
         handler.setFormatter(

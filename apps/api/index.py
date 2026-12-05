@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from megaloader.exceptions import ExtractionError, UnsupportedDomainError
 
+from api import __version__
 from api.config import (
     CORS_ALLOW_CREDENTIALS,
     CORS_ORIGINS,
@@ -42,7 +43,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="Megaloader API",
     description="Secure content extraction from whitelisted file hosting platforms",
-    version="2.0.0",
+    version=__version__,
     docs_url="/docs",
     redoc_url="/redoc",
 )

@@ -13,8 +13,8 @@ bun = "1.4.4"
 [tasks.install]
 description = "Install dependencies from the lockfiles"
 run = [
-  "uv sync --locked --all-packages --extra dev",
-  "cd apps/api && env -u VIRTUAL_ENV uv sync --locked --extra dev",
+  "uv sync --locked --all-packages",
+  "cd apps/api && env -u VIRTUAL_ENV uv sync --locked",
   "cd apps/docs && bun install --frozen-lockfile",
 ]
 
@@ -23,7 +23,7 @@ description = "Update all dependencies"
 alias = "u"
 run = [
   "uv lock --upgrade",
-  "uv sync --locked --all-packages --extra dev",
+  "uv sync --locked --all-packages",
 ]
 
 [tasks.outdated]
@@ -33,8 +33,8 @@ run = "uv pip list --outdated"
 [tasks.lint]
 description = "Check Python, JavaScript, TypeScript, and documentation formatting"
 run = [
-  "uv run --all-packages --extra dev ruff check --no-fix packages scripts",
-  "uv run --all-packages --extra dev ruff format --check packages scripts",
+  "uv run --all-packages ruff check --no-fix packages scripts",
+  "uv run --all-packages ruff format --check packages scripts",
   "cd apps/api && env -u VIRTUAL_ENV uv run ruff check --no-fix .",
   "cd apps/api && env -u VIRTUAL_ENV uv run ruff format --check .",
   "cd apps/docs && bunx oxlint --deny-warnings .",
@@ -45,8 +45,8 @@ run = [
 [tasks.fix]
 description = "Apply safe lint and formatting fixes"
 run = [
-  "uv run --all-packages --extra dev ruff check --fix packages scripts",
-  "uv run --all-packages --extra dev ruff format packages scripts",
+  "uv run --all-packages ruff check --fix packages scripts",
+  "uv run --all-packages ruff format packages scripts",
   "cd apps/api && env -u VIRTUAL_ENV uv run ruff check --fix .",
   "cd apps/api && env -u VIRTUAL_ENV uv run ruff format .",
   "cd apps/docs && bunx oxlint --fix .",
@@ -57,7 +57,7 @@ run = [
 [tasks.typecheck]
 description = "Run strict mypy checks for every Python package"
 run = [
-  "uv run --all-packages --extra dev mypy --strict packages/core/megaloader packages/cli/megaloader_cli",
+  "uv run --all-packages mypy --strict packages/core/megaloader packages/cli/megaloader_cli",
   "cd apps/api && env -u VIRTUAL_ENV uv run mypy --strict api index.py",
 ]
 
@@ -67,11 +67,11 @@ depends = ["lint", "typecheck", "test", "test:api", "build", "validate-snippets"
 
 [tasks.test]
 description = "Run the offline core, CLI, and script test suite"
-run = "uv run --all-packages --extra dev pytest --block-network packages/core/tests packages/cli/tests scripts/script_tests"
+run = "uv run --all-packages pytest --block-network packages/core/tests packages/cli/tests scripts/script_tests"
 
 [tasks."test:api"]
 description = "Run the API test suite"
-run = "env -u VIRTUAL_ENV uv run --extra dev pytest --strict-markers"
+run = "env -u VIRTUAL_ENV uv run pytest --strict-markers"
 dir = "apps/api"
 
 [tasks."build:core"]
@@ -93,32 +93,32 @@ depends = ["build:core", "build:cli", "build:docs"]
 
 [tasks.test-record]
 description = "Re-fetch every plugin fixture through the proxy, refresh cassettes + snapshots"
-run = "uv run --all-packages --extra dev pytest -vv -rA --log-cli-level=INFO packages/core/tests/plugins --record-mode=rewrite --snapshot-update"
+run = "uv run --all-packages pytest -vv -rA --log-cli-level=INFO packages/core/tests/plugins --record-mode=rewrite --snapshot-update"
 
 [tasks."test:live"]
 description = "Re-fetch plugin fixtures and compare snapshots without updating them; a failed test runs once more through a fresh proxy exit"
-run = "uv run --all-packages --extra dev pytest -vv -rA --log-cli-level=INFO packages/core/tests/plugins --record-mode=rewrite --reruns 1"
+run = "uv run --all-packages pytest -vv -rA --log-cli-level=INFO packages/core/tests/plugins --record-mode=rewrite --reruns 1"
 
 [tasks."fixtures:ping"]
 description = "Check that every sample upload still serves the samples; downloads keep Gofile's alive"
-run = "uv run --all-packages --extra dev python scripts/fixtures.py ping"
+run = "uv run --all-packages python scripts/fixtures.py ping"
 
 [tasks."fixtures:upload"]
 description = "Publish the samples again to one host and rewrite its links (e.g. mise run fixtures:upload -- pixeldrain)"
-run = "uv run --all-packages --extra dev python scripts/fixtures.py upload"
+run = "uv run --all-packages python scripts/fixtures.py upload"
 
 [tasks."gofile:salt"]
 description = "Check the built-in Gofile salt against the one gofile.io serves; prints the new salt when it rotated"
-run = "uv run --all-packages --extra dev python scripts/gofile_salt.py"
+run = "uv run --all-packages python scripts/gofile_salt.py"
 
 [tasks.proxy-probe]
 description = "Make an ad-hoc request through the rotating proxy (e.g. mise run proxy-probe -- <url> -X POST)"
-run = "uv run --all-packages --extra dev --env-file .env python -m tests.plugins.probe"
+run = "uv run --all-packages --env-file .env python -m tests.plugins.probe"
 dir = "packages/core"
 
 [tasks.dev-cli]
 description = "Run CLI during development (e.g., mise run dev-cli -- extract <url>)"
-run = "uv run --all-packages --extra dev megaloader"
+run = "uv run --all-packages megaloader"
 
 [tasks.api-serve]
 description = "Run local API server"
@@ -132,11 +132,11 @@ dir = "apps/docs"
 
 [tasks.validate-snippets]
 description = "Validate Python code snippets in documentation"
-run = "uv run --all-packages --extra dev python scripts/validate-code-snippets.py"
+run = "uv run --all-packages python scripts/validate-code-snippets.py"
 
 [tasks.generate-logo]
 description = "Generate project logo as SVG"
-run = "uv run --all-packages --extra dev python scripts/generate-logo.py"
+run = "uv run --all-packages python scripts/generate-logo.py"
 
 [tasks.build-bin]
 description = "Build the CLI binary with PyInstaller"

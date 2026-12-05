@@ -122,7 +122,7 @@ Record one plugin. Plugins that need a credential also read it from the
 environment:
 
 ```bash
-RULE34_API_KEY=... RULE34_USER_ID=... uv run --all-packages --extra dev pytest \
+RULE34_API_KEY=... RULE34_USER_ID=... uv run --all-packages pytest \
   packages/core/tests/plugins/test_rule34.py --record-mode=rewrite --snapshot-update
 ```
 

@@ -55,19 +55,19 @@ original exception is on `__cause__` and on `.cause`.
 
 Branch on `category` and not on the message text:
 
-| Category     | Set when                                                                                                       |
-| ------------ | -------------------------------------------------------------------------------------------------------------- |
-| `rate_limit` | HTTP `429`, or the provider status `error-ratelimit`.                                                          |
-| `auth`       | HTTP `401`.                                                                                                    |
-| `access`     | HTTP `403` or `404`, or the provider status `error-notpremium`, `error-notfound`, or `error-passwordrequired`. |
-| `request`    | Any other HTTP error status.                                                                                   |
-| `network`    | The connection failed.                                                                                         |
-| `timeout`    | The request timed out.                                                                                         |
-| `protocol`   | The response was not valid JSON or lacked the fields the plugin needs.                                         |
-| `unknown`    | Anything else.                                                                                                 |
+| Category     | Set when                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------ |
+| `rate_limit` | HTTP `429`, or the Gofile status `error-rateLimit`.                                                          |
+| `auth`       | HTTP `401`.                                                                                                  |
+| `access`     | HTTP `403` or `404`, or the Gofile status `error-notPremium`, `error-notFound`, or `error-passwordRequired`. |
+| `request`    | Any other HTTP error status.                                                                                 |
+| `network`    | The connection failed.                                                                                       |
+| `timeout`    | The request timed out.                                                                                       |
+| `protocol`   | The response was not valid JSON or lacked the fields the plugin needs.                                       |
+| `unknown`    | Anything else.                                                                                               |
 
-A failure that matches no row of the status mapping, for example a provider
-status the plugin does not recognise, is `unknown`.
+A failure that matches no row, for example a platform API status the plugin does
+not recognise, is `unknown`.
 
 ```python
 try:
