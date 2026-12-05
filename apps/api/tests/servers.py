@@ -1,3 +1,4 @@
+import json
 import threading
 
 from dataclasses import dataclass, field
@@ -99,24 +100,52 @@ class Server(LoopbackServer):
 
 
 class UpstashStub(LoopbackServer):
-    """Upstash REST server: INCR, EXPIRE and TTL as POST /<command>/<key>."""
+    """
+    Upstash REST transaction endpoint: POST /multi-exec with a JSON array of
+    commands, answered with one {"result": ...} per command. It runs SET with
+    EX and NX, INCR and TTL; time does not pass, so a TTL stays as set.
+    """
 
     def __init__(self) -> None:
-        self.paths: list[str] = []
-        self._counts: dict[str, int] = {}
+        self.keys: list[str] = []
+        self.values: dict[str, int] = {}
+        self.ttls: dict[str, int] = {}
+        self.fail = False
         super().__init__(self._handler())
+
+    def _run(self, command: list[str]) -> object:
+        name, key, *args = command
+        self.keys.append(key)
+        if name == "SET":
+            if "NX" in args and key in self.values:
+                return None
+            self.values[key] = int(args[0])
+            if "EX" in args:
+                self.ttls[key] = int(args[args.index("EX") + 1])
+            return "OK"
+        if name == "INCR":
+            self.values[key] = self.values.get(key, 0) + 1
+            return self.values[key]
+        if name == "TTL":
+            return self.ttls.get(key, -1 if key in self.values else -2)
+        msg = f"unsupported command {name}"
+        raise ValueError(msg)
 
     def _handler(self) -> type[BaseHTTPRequestHandler]:
         stub = self
 
         class Handler(QuietHandler):
             def do_POST(self) -> None:
-                stub.paths.append(self.path)
-                command, _, key = self.path.lstrip("/").partition("/")
-                result = 60
-                if command == "incr":
-                    result = stub._counts[key] = stub._counts.get(key, 0) + 1
-                body = f'{{"result": {result}}}'.encode()
+                if stub.fail or self.path != "/multi-exec":
+                    self.send_response(500)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                length = int(self.headers["Content-Length"])
+                commands = json.loads(self.rfile.read(length))
+                body = json.dumps(
+                    [{"result": stub._run(command)} for command in commands]
+                ).encode()
                 self.send_response(200)
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()

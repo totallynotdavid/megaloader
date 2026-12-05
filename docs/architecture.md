@@ -12,7 +12,7 @@ API call the core library; the manual documents all three.
 
 `packages/core` and `packages/cli` are members of the root uv workspace.
 `apps/api` is a separate uv project with its own dependency installation. Its
-`apps/api/pyproject.toml` takes `megaloader>=0.1.0` from PyPI, not from
+`apps/api/pyproject.toml` takes `megaloader>=0.4.0` from PyPI, not from
 `packages/core`, so Vercel's API deployment installs only the API project's
 dependencies and does not see unbuilt core changes. `apps/docs` uses bun.
 

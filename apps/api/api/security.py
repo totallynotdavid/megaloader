@@ -2,14 +2,15 @@ import ipaddress
 import logging
 import socket
 
-from urllib.parse import ParseResult, quote, urlparse
+from urllib.parse import ParseResult, urlparse
 
 import httpx2
 
 from fastapi import HTTPException, Request
+from megaloader.plugins import get_plugin_for_domain
 
 from api.config import (
-    ALLOWED_DOMAINS,
+    ALLOWED_PLUGINS,
     RATE_LIMIT_REQUESTS,
     RATE_LIMIT_WINDOW,
     TRUST_PROXY_HEADERS,
@@ -96,12 +97,12 @@ def ensure_public_url(url: str) -> None:
             raise NonPublicURLError(msg)
 
 
-def validate_domain_whitelist(url: str) -> str:
+def allowed_source(url: str) -> tuple[str, str]:
     """
-    Extract and validate domain against whitelist.
+    Return the host and plugin name of a URL whose platform the API serves.
 
-    Returns normalized domain if allowed.
-    Raises HTTPException(403) if domain not whitelisted.
+    Raises HTTPException(400) for a malformed URL and HTTPException(403) for a
+    host that no allowed plugin covers.
     """
     try:
         parsed = parse_url(url)
@@ -119,78 +120,55 @@ def validate_domain_whitelist(url: str) -> str:
     if "@" in parsed.netloc:
         raise HTTPException(400, "Credentials in URL not allowed")
 
-    if host not in ALLOWED_DOMAINS:
-        logger.warning(
-            "Domain not whitelisted", extra={"domain": host, "status_code": 403}
-        )
-        raise HTTPException(
-            403,
-            f"Domain '{host}' not allowed. Supported: Bunkr, PixelDrain, Cyberdrop, GoFile",
-        )
+    plugin = get_plugin_for_domain(host)
+    if plugin is None or plugin.name not in ALLOWED_PLUGINS:
+        logger.warning("Domain not allowed", extra={"domain": host, "status_code": 403})
+        supported = ", ".join(sorted(ALLOWED_PLUGINS))
+        raise HTTPException(403, f"Domain '{host}' not allowed. Supported: {supported}")
 
-    return host
+    return host, plugin.name
 
 
-async def check_rate_limit(client_ip: str) -> None:
+def check_rate_limit(client_ip: str) -> None:
     """
-    Check rate limit using Upstash Redis.
+    Count the request against the caller's window in Upstash Redis.
 
-    Raises HTTPException(429) if limit exceeded.
-    Skips check if Redis not configured (development).
+    Raises HTTPException(429) past the limit. Allows the request when Redis is
+    not configured or does not answer.
     """
     if not UPSTASH_REDIS_URL or not UPSTASH_REDIS_TOKEN:
         logger.debug("Rate limiting disabled (no Redis configured)")
         return
 
+    key = f"ratelimit:{client_ip}"
+    # One transaction starts the window and counts the request, so a counter
+    # can never exist without an expiry and lock its caller out for good.
+    commands = [
+        ["SET", key, "0", "EX", str(RATE_LIMIT_WINDOW), "NX"],
+        ["INCR", key],
+        ["TTL", key],
+    ]
     try:
-        key = quote(f"ratelimit:{client_ip}", safe=":")
-
-        async with httpx2.AsyncClient() as client:
-            response = await client.post(
-                f"{UPSTASH_REDIS_URL}/incr/{key}",
-                headers={"Authorization": f"Bearer {UPSTASH_REDIS_TOKEN}"},
-                timeout=2.0,
-            )
-
-            if response.status_code != 200:
-                logger.warning("Redis request failed, allowing request")
-                return
-
-            data = response.json()
-            count = data.get("result", 0)
-
-            if count == 1:
-                await client.post(
-                    f"{UPSTASH_REDIS_URL}/expire/{key}/{RATE_LIMIT_WINDOW}",
-                    headers={"Authorization": f"Bearer {UPSTASH_REDIS_TOKEN}"},
-                    timeout=2.0,
-                )
-
-            if count > RATE_LIMIT_REQUESTS:
-                ttl_response = await client.post(
-                    f"{UPSTASH_REDIS_URL}/ttl/{key}",
-                    headers={"Authorization": f"Bearer {UPSTASH_REDIS_TOKEN}"},
-                    timeout=2.0,
-                )
-
-                retry_after = RATE_LIMIT_WINDOW
-                if ttl_response.status_code == 200:
-                    ttl_data = ttl_response.json()
-                    retry_after = max(1, ttl_data.get("result", RATE_LIMIT_WINDOW))
-
-                logger.warning(
-                    "Rate limit exceeded",
-                    extra={"client_ip": client_ip, "count": count, "status_code": 429},
-                )
-
-                raise HTTPException(
-                    429,
-                    f"Rate limit exceeded. Retry in {retry_after}s",
-                    headers={"Retry-After": str(retry_after)},
-                )
-
-    except HTTPException:
-        raise
-    except Exception:
+        response = httpx2.post(
+            f"{UPSTASH_REDIS_URL}/multi-exec",
+            headers={"Authorization": f"Bearer {UPSTASH_REDIS_TOKEN}"},
+            json=commands,
+            timeout=2.0,
+        )
+        response.raise_for_status()
+        _, count, ttl = (reply["result"] for reply in response.json())
+    except (httpx2.HTTPError, ValueError, KeyError, TypeError):
         logger.exception("Rate limit check failed, allowing request")
         return
+
+    if count > RATE_LIMIT_REQUESTS:
+        retry_after = max(1, ttl)
+        logger.warning(
+            "Rate limit exceeded",
+            extra={"client_ip": client_ip, "count": count, "status_code": 429},
+        )
+        raise HTTPException(
+            429,
+            f"Rate limit exceeded. Retry in {retry_after}s",
+            headers={"Retry-After": str(retry_after)},
+        )

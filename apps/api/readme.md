@@ -40,7 +40,8 @@ Returns the service status and the active size and file limits.
 
 ### `POST /validate`
 
-Checks that a URL's domain is allowed and has a plugin.
+Returns the host and plugin of a URL whose platform the server serves. Any other
+URL gets `403`.
 
 ```console
 $ curl -s localhost:8000/validate -H 'content-type: application/json' \
@@ -89,7 +90,7 @@ streams.
 | ------ | ----------------------------------------------------------------------------------- |
 | `400`  | The URL is malformed, is not HTTP(S), or carries credentials.                       |
 | `401`  | The source requires authentication.                                                 |
-| `403`  | The domain is not in the allowed list.                                              |
+| `403`  | The domain belongs to no allowed platform.                                          |
 | `404`  | The source content is missing or access is denied.                                  |
 | `413`  | The content grew past the size limit while downloading.                             |
 | `422`  | The body is invalid, or the URL holds more than `API_MAX_FILES` files, or no files. |
@@ -100,9 +101,10 @@ streams.
 
 The server's own rate limit response carries a `Retry-After` header.
 
-The allowed domains are `bunkr.si`, `bunkr.la`, `bunkr.is`, `bunkr.ru`,
-`bunkr.su`, `pixeldrain.com`, `cyberdrop.cr`, `cyberdrop.me`, `cyberdrop.to`,
-and `gofile.io`. The host must match one of them exactly.
+The allowed platforms are Bunkr, Cyberdrop, GoFile and PixelDrain. A host is
+allowed when the library's plugin registry maps it to one of them, so every
+domain and subdomain the plugin lists is accepted. `ALLOWED_PLUGINS` in
+`api/config.py` names the platforms.
 
 ## Configuration
 

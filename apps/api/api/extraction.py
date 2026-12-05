@@ -4,9 +4,8 @@ import megaloader
 
 from megaloader.exceptions import ExtractionError
 from megaloader.item import DownloadItem
-from megaloader.plugins import get_plugin_for_domain
 
-from api.config import ALLOWED_DOMAINS, MAX_FILE_COUNT
+from api.config import MAX_FILE_COUNT
 from api.models import FileInfo
 from api.utils import get_file_size
 
@@ -22,28 +21,6 @@ _STATUS_BY_CATEGORY: dict[str, tuple[int, str]] = {
     "timeout": (504, "Upstream timed out"),
     "protocol": (502, "Unexpected upstream response"),
 }
-
-
-def validate_url(domain: str) -> tuple[bool, str | None]:
-    """
-    Check if plugin exists for domain.
-
-    Returns (supported, plugin_name).
-    """
-    plugin_class = get_plugin_for_domain(domain)
-
-    if plugin_class is None:
-        return False, None
-
-    is_allowed = domain in ALLOWED_DOMAINS
-    plugin_name = plugin_class.name
-
-    logger.debug(
-        "URL validation complete",
-        extra={"domain": domain, "plugin": plugin_name, "allowed": is_allowed},
-    )
-
-    return is_allowed, plugin_name
 
 
 def http_status_for_extraction_error(error: ExtractionError) -> tuple[int, str]:

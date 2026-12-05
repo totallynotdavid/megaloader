@@ -44,20 +44,10 @@ TRUST_PROXY_HEADERS = os.getenv(
 
 UNKNOWN_CLIENT = "unknown"
 
-ALLOWED_DOMAINS = frozenset(
-    {
-        "bunkr.si",
-        "bunkr.la",
-        "bunkr.is",
-        "bunkr.ru",
-        "bunkr.su",
-        "pixeldrain.com",
-        "cyberdrop.cr",
-        "cyberdrop.me",
-        "cyberdrop.to",
-        "gofile.io",
-    }
-)
+# The platforms this public demo serves. A URL is allowed when the core plugin
+# registry resolves its host to one of them, so the API accepts every domain
+# the plugin follows, including a new TLD after a platform moves.
+ALLOWED_PLUGINS = frozenset({"bunkr", "cyberdrop", "gofile", "pixeldrain"})
 
 
 def configure_logging() -> None:
