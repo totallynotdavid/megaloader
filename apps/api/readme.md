@@ -20,7 +20,7 @@ Without mise:
 
 ```bash
 cd apps/api
-uv sync --extra dev
+uv sync
 uv run uvicorn index:app --reload
 ```
 
@@ -29,7 +29,7 @@ The server listens on `http://localhost:8000`. `/docs` serves Swagger UI and
 
 ```console
 $ curl -s localhost:8000/
-{"status":"online","service":"Megaloader API","version":"2.0.0","limits":{"max_size_mb":4.0,"max_files":50},"endpoints":{"validate":"POST /validate","download":"POST /download"},"docs":"/docs"}
+{"status":"online","service":"Megaloader API","version":"0.1.0","limits":{"max_size_mb":4.0,"max_files":50},"endpoints":{"validate":"POST /validate","download":"POST /download"},"docs":"/docs"}
 ```
 
 ## Endpoints

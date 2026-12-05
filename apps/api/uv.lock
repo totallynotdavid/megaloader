@@ -710,7 +710,6 @@ wheels = [
 
 [[package]]
 name = "megaloader-api"
-version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "chardet" },
@@ -722,7 +721,7 @@ dependencies = [
     { name = "uvicorn", extra = ["standard"] },
 ]
 
-[package.optional-dependencies]
+[package.dev-dependencies]
 dev = [
     { name = "mypy" },
     { name = "pytest" },
@@ -735,14 +734,17 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.162.5" },
     { name = "httpx2", specifier = ">=2.14.0" },
     { name = "megaloader", specifier = ">=0.4.0" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = ">=2.4.1" },
     { name = "pydantic", specifier = ">=2.14.3" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.2.0" },
     { name = "requests", specifier = ">=2.34.2" },
-    { name = "types-requests", marker = "extra == 'dev'", specifier = ">=2.33.0.20261030" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.54.0" },
 ]
-provides-extras = ["dev"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=2.4.1" },
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "types-requests", specifier = ">=2.33.0.20261030" },
+]
 
 [[package]]
 name = "mypy"

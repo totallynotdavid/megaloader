@@ -4,26 +4,20 @@ from megaloader.exceptions import ExtractionError
 
 
 def classify_failure(
-    http_status: int | None = None,
-    provider_status: str | None = None,
-    *,
-    category: str | None = None,
+    http_status: int | None = None, *, category: str | None = None
 ) -> str:
+    """
+    Return the error category: the plugin's own when it gives one, else the
+    one the HTTP status implies. A plugin maps its platform's API statuses to a
+    category itself, because their meaning is platform-specific.
+    """
     if category:
         return category
-
-    normalized_provider = (provider_status or "").lower()
-    if http_status == 429 or normalized_provider == "error-ratelimit":
+    if http_status == 429:
         return "rate_limit"
     if http_status == 401:
         return "auth"
     if http_status in {403, 404}:
-        return "access"
-    if normalized_provider in {
-        "error-notpremium",
-        "error-notfound",
-        "error-passwordrequired",
-    }:
         return "access"
     if http_status is not None:
         return "request"
@@ -46,11 +40,7 @@ def build_extraction_error(
         url=url,
         http_status=http_status,
         provider_status=provider_status,
-        category=classify_failure(
-            http_status=http_status,
-            provider_status=provider_status,
-            category=category,
-        ),
+        category=classify_failure(http_status, category=category),
         cause=cause,
     )
 
@@ -73,25 +63,4 @@ def raise_extraction_error(
         provider_status=provider_status,
         category=category,
         cause=cause,
-    )
-
-
-def raise_for_api_status(
-    source: str,
-    url: str,
-    status: str,
-    *,
-    message: str | None = None,
-) -> None:
-    if status == "ok":
-        return
-
-    detail = f"{source} API error: {status}"
-    if message:
-        detail = f"{detail} ({message})"
-    raise_extraction_error(
-        detail,
-        source=source,
-        url=url,
-        provider_status=status,
     )

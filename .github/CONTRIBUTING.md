@@ -19,8 +19,8 @@ mise run install
 Without mise, install Python 3.10 or newer and uv:
 
 ```bash
-uv sync --all-packages --extra dev
-cd apps/api && uv sync --extra dev
+uv sync --all-packages
+cd apps/api && uv sync
 ```
 
 ## Check a change

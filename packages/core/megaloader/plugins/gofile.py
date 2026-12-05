@@ -7,7 +7,7 @@ import time
 from collections.abc import Generator
 from typing import Any
 
-from megaloader.error_policy import raise_extraction_error, raise_for_api_status
+from megaloader.error_policy import raise_extraction_error
 from megaloader.exceptions import ExtractionError
 from megaloader.fetcher import Fetcher, Request, SessionConfig
 from megaloader.item import DownloadItem
@@ -25,12 +25,19 @@ _token_cache: dict[str, str] = {}
 # GOFILE_SALT overrides the built-in value until a release carries the new one.
 # `mise run gofile:salt` compares BUILTIN_SALT with the live script.
 BUILTIN_SALT = "12af056dacea0b"
-_WEBSITE_TOKEN_SALT = os.getenv("GOFILE_SALT") or BUILTIN_SALT
 _TIME_BUCKET_SECONDS = 14400
 _BROWSER_LANG = "en-US"
 # The website token hashes this exact user agent, so the request must send the
 # same string. session_config() pins it on the session for that reason.
 _USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+
+# Gofile API statuses other than "ok", by error category.
+_CATEGORY_BY_STATUS = {
+    "error-ratelimit": "rate_limit",
+    "error-notpremium": "access",
+    "error-notfound": "access",
+    "error-passwordrequired": "access",
+}
 
 
 def parse_content_id(url: str) -> str:
@@ -54,10 +61,28 @@ def hash_password(password: str | None) -> str | None:
 def website_token(api_token: str) -> str:
     """Recreate gofile's wt.obf.js signature for the current 4-hour bucket."""
     bucket = int(time.time() // _TIME_BUCKET_SECONDS)
-    raw = (
-        f"{_USER_AGENT}::{_BROWSER_LANG}::{api_token}::{bucket}::{_WEBSITE_TOKEN_SALT}"
-    )
+    salt = os.getenv("GOFILE_SALT") or BUILTIN_SALT
+    raw = f"{_USER_AGENT}::{_BROWSER_LANG}::{api_token}::{bucket}::{salt}"
     return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def raise_for_status(
+    source: str, url: str, status: str, *, message: str | None = None
+) -> None:
+    """Raise an ExtractionError for a Gofile API status other than "ok"."""
+    if status == "ok":
+        return
+
+    detail = f"{source} API error: {status}"
+    if message:
+        detail = f"{detail} ({message})"
+    raise_extraction_error(
+        detail,
+        source=source,
+        url=url,
+        provider_status=status,
+        category=_CATEGORY_BY_STATUS.get(status.lower(), "unknown"),
+    )
 
 
 class Gofile(BasePlugin):
@@ -120,7 +145,7 @@ class Gofile(BasePlugin):
 
         data = self._require_mapping(response.json(), "response", api_url)
         content = data.get("data")
-        raise_for_api_status(
+        raise_for_status(
             self.source,
             api_url,
             data.get("status", "unknown"),
@@ -194,14 +219,7 @@ class Gofile(BasePlugin):
         response = fetch(Request(accounts_url, method="POST"))
         data = self._require_mapping(response.json(), "response", accounts_url)
 
-        status = data.get("status", "unknown")
-        if status != "ok":
-            raise_extraction_error(
-                f"Failed to create Gofile guest account: {status}",
-                source=self.source,
-                url=accounts_url,
-                provider_status=status,
-            )
+        raise_for_status(self.source, accounts_url, data.get("status", "unknown"))
 
         account = self._require_mapping(data.get("data", {}), "data", accounts_url)
         api_token = account.get("token")

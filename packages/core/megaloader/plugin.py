@@ -14,9 +14,9 @@ class BasePlugin(ABC):
     each request as a Request and read back a Response, so parsing and traversal
     stay testable offline by substituting a fake Fetcher.
 
-    Credential handling convention:
-    1. Explicit kwargs take precedence (e.g. password="secret").
-    2. Environment variables as fallback (PLUGIN_*).
+    A credential passed as a keyword option (e.g. password="secret") takes
+    precedence over the plugin's environment variable, which is named for the
+    platform, such as GOFILE_TOKEN or PIXIV_PHPSESSID.
 
     Subclasses override session_config() to declare site headers and auth
     cookies the fetcher should apply.

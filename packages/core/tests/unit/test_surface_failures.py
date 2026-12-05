@@ -13,7 +13,7 @@ from megaloader.fetcher import Request, RequestsFetcher, Response
 from megaloader.plugin import BasePlugin
 from megaloader.plugins.bunkr import Bunkr
 from megaloader.plugins.cyberdrop import Cyberdrop
-from megaloader.plugins.gofile import Gofile
+from megaloader.plugins.gofile import Gofile, website_token
 from megaloader.plugins.pixeldrain import PixelDrain
 from megaloader.plugins.pixiv import Pixiv
 from megaloader.plugins.rule34 import Rule34
@@ -353,6 +353,51 @@ def test_gofile_empty_children_is_an_empty_folder(gofile_guest: None) -> None:
     plugin = Gofile("https://gofile.io/d/abc123")
 
     assert list(plugin.extract(fake_fetcher(_gofile_contents_body(body)))) == []
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("status", "category"),
+    [
+        ("error-rateLimit", "rate_limit"),
+        ("error-notPremium", "access"),
+        ("error-notFound", "access"),
+        ("error-passwordRequired", "access"),
+        ("error-something-new", "unknown"),
+    ],
+)
+def test_gofile_api_status_sets_the_category(
+    gofile_guest: None, status: str, category: str
+) -> None:
+    body = {"status": status, "data": {"message": "nope"}}
+
+    with pytest.raises(ExtractionError) as excinfo:
+        _run(Gofile("https://gofile.io/d/abc123"), _gofile_contents_body(body))
+
+    assert excinfo.value.category == category
+    assert excinfo.value.provider_status == status
+    assert excinfo.value.detail == f"gofile API error: {status} (nope)"
+
+
+@pytest.mark.unit
+def test_gofile_failed_guest_account_reports_its_status(gofile_guest: None) -> None:
+    routes = {_GOFILE_ACCOUNTS: '{"status": "error-rateLimit"}'}
+
+    with pytest.raises(ExtractionError) as excinfo:
+        _run(Gofile("https://gofile.io/d/abc123"), routes)
+
+    assert excinfo.value.category == "rate_limit"
+    assert excinfo.value.url == _GOFILE_ACCOUNTS
+
+
+@pytest.mark.unit
+def test_gofile_salt_is_read_when_signing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("GOFILE_SALT", raising=False)
+    builtin = website_token("t")
+
+    monkeypatch.setenv("GOFILE_SALT", "rotated")
+
+    assert website_token("t") != builtin
 
 
 @pytest.mark.unit

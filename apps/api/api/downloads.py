@@ -47,7 +47,7 @@ def safe_basename(filename: str) -> str:
 
 def create_temp_dir() -> Path:
     try:
-        temp_dir = Path(tempfile.mkdtemp(prefix="megaloader_", dir="/tmp"))
+        temp_dir = Path(tempfile.mkdtemp(prefix="megaloader_"))
         logger.info("Temp directory created", extra={"path": str(temp_dir)})
         return temp_dir
     except OSError:
