@@ -62,6 +62,31 @@ def test_other_hosts_are_forbidden(client: TestClient, url: str) -> None:
     assert validate(client, url).status_code == 403
 
 
+@pytest.mark.parametrize(
+    ("url", "plugin"),
+    [
+        ("https://bunkr.cr/a/abc", "bunkr"),
+        ("https://www.bunkr.si/a/abc", "bunkr"),
+        ("https://cyberdrop.cr/a/abc", "cyberdrop"),
+        ("https://gofile.io/d/abc", "gofile"),
+    ],
+)
+def test_every_domain_of_an_allowed_platform_is_accepted(
+    client: TestClient, url: str, plugin: str
+) -> None:
+    response = validate(client, url)
+
+    assert response.status_code == 200
+    assert response.json()["plugin"] == plugin
+
+
+def test_platform_outside_the_demo_is_forbidden(client: TestClient) -> None:
+    response = validate(client, "https://rule34.xxx/index.php?id=1")
+
+    assert response.status_code == 403
+    assert "bunkr, cyberdrop, gofile, pixeldrain" in response.json()["detail"]
+
+
 def test_invalid_port_is_a_bad_request(client: TestClient) -> None:
     assert validate(client, "https://pixeldrain.com:abc/u/abc").status_code == 400
 

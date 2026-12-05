@@ -38,7 +38,7 @@ def test_forwarded_callers_get_separate_buckets_on_vercel(
 
     assert statuses == [200, 200, 429]
     assert other_caller.status_code == 200
-    assert "/incr/ratelimit:198.51.100.1" in upstash.paths
+    assert "ratelimit:198.51.100.1" in upstash.keys
 
 
 def test_left_most_forwarded_address_is_the_caller(
@@ -50,7 +50,7 @@ def test_left_most_forwarded_address_is_the_caller(
 
     forwarded(client, "198.51.100.1, 10.0.0.1, 76.76.21.1")
 
-    assert upstash.paths[0] == "/incr/ratelimit:198.51.100.1"
+    assert upstash.keys[0] == "ratelimit:198.51.100.1"
 
 
 def test_forwarded_header_is_ignored_without_trusted_proxy(
@@ -63,7 +63,7 @@ def test_forwarded_header_is_ignored_without_trusted_proxy(
     statuses = [forwarded(client, f"198.51.100.{n}").status_code for n in range(3)]
 
     assert statuses == [200, 200, 429]
-    assert upstash.paths[0] == "/incr/ratelimit:203.0.113.9"
+    assert upstash.keys[0] == "ratelimit:203.0.113.9"
 
 
 def test_trust_can_be_switched_off_on_vercel(
@@ -76,7 +76,7 @@ def test_trust_can_be_switched_off_on_vercel(
 
     forwarded(client, "198.51.100.1")
 
-    assert upstash.paths[0] == "/incr/ratelimit:203.0.113.9"
+    assert upstash.keys[0] == "ratelimit:203.0.113.9"
 
 
 def test_trust_can_be_switched_on_outside_vercel(
@@ -88,7 +88,7 @@ def test_trust_can_be_switched_on_outside_vercel(
 
     forwarded(client, "198.51.100.1")
 
-    assert upstash.paths[0] == "/incr/ratelimit:198.51.100.1"
+    assert upstash.keys[0] == "ratelimit:198.51.100.1"
 
 
 @pytest.mark.parametrize(
@@ -105,7 +105,7 @@ def test_invalid_forwarded_address_falls_back_to_socket_address(
 
     forwarded(client, value)
 
-    assert upstash.paths[0] == "/incr/ratelimit:203.0.113.9"
+    assert upstash.keys[0] == "ratelimit:203.0.113.9"
 
 
 def test_ipv6_forwarded_address_is_a_valid_caller(
@@ -117,10 +117,10 @@ def test_ipv6_forwarded_address_is_a_valid_caller(
 
     forwarded(client, "2001:db8::1")
 
-    assert upstash.paths[0] == "/incr/ratelimit:2001:db8::1"
+    assert upstash.keys[0] == "ratelimit:2001:db8::1"
 
 
-def test_socket_address_is_quoted_into_the_redis_path(
+def test_socket_address_reaches_redis_as_a_json_value(
     load_app: Callable[..., ModuleType],
     make_client: Callable[..., TestClient],
     upstash: UpstashStub,
@@ -129,4 +129,46 @@ def test_socket_address_is_quoted_into_the_redis_path(
 
     client.post("/validate", json=VALIDATE)
 
-    assert upstash.paths[0] == "/incr/ratelimit:a%2Fb%3Fc%23d%20e"
+    assert upstash.keys[0] == "ratelimit:a/b?c#d e"
+
+
+def test_limited_caller_is_told_when_the_window_ends(
+    load_app: Callable[..., ModuleType],
+    make_client: Callable[..., TestClient],
+    upstash: UpstashStub,
+) -> None:
+    app = limited_app(load_app, upstash, API_RATE_LIMIT_WINDOW="45")
+    client = make_client(app)
+
+    responses = [client.post("/validate", json=VALIDATE) for _ in range(3)]
+
+    assert [r.status_code for r in responses] == [200, 200, 429]
+    assert responses[2].headers["Retry-After"] == "45"
+    assert upstash.ttls == {"ratelimit:203.0.113.9": 45}
+
+
+def test_counter_window_is_not_restarted_by_later_requests(
+    load_app: Callable[..., ModuleType],
+    make_client: Callable[..., TestClient],
+    upstash: UpstashStub,
+) -> None:
+    client = make_client(limited_app(load_app, upstash))
+    client.post("/validate", json=VALIDATE)
+    upstash.ttls["ratelimit:203.0.113.9"] = 7
+
+    responses = [client.post("/validate", json=VALIDATE) for _ in range(2)]
+
+    assert responses[1].headers["Retry-After"] == "7"
+
+
+def test_request_is_allowed_when_redis_fails(
+    load_app: Callable[..., ModuleType],
+    make_client: Callable[..., TestClient],
+    upstash: UpstashStub,
+) -> None:
+    upstash.fail = True
+    client = make_client(limited_app(load_app, upstash))
+
+    statuses = [client.post("/validate", json=VALIDATE).status_code for _ in range(3)]
+
+    assert statuses == [200, 200, 200]

@@ -24,7 +24,6 @@ from api.extraction import (
     extract_items,
     get_items_with_sizes,
     http_status_for_extraction_error,
-    validate_url,
 )
 from api.models import (
     DownloadPreview,
@@ -33,7 +32,7 @@ from api.models import (
     ValidationResult,
 )
 from api.responses import create_file_response, create_zip
-from api.security import check_rate_limit, client_ip_from, validate_domain_whitelist
+from api.security import allowed_source, check_rate_limit, client_ip_from
 from api.utils import format_size
 
 
@@ -84,43 +83,31 @@ async def root() -> dict[str, object]:
     }
 
 
+# The endpoints are plain functions: extraction, size checks and downloads
+# block, and FastAPI runs a plain endpoint in its threadpool instead of on the
+# event loop.
 @app.post("/validate")
-async def validate_endpoint(request: URLValidation, req: Request) -> ValidationResult:
-    """
-    Validate URL against whitelist and check plugin support.
-
-    Security checks:
-    1. Rate limiting
-    2. Domain whitelist validation
-    3. Plugin availability check
-    """
+def validate_endpoint(request: URLValidation, req: Request) -> ValidationResult:
+    """Report the host and plugin of a URL whose platform the API serves."""
     client_ip = client_ip_from(req)
-
-    await check_rate_limit(client_ip)
 
     url = request.url.strip()
     if not url:
         raise HTTPException(422, "URL required")
 
-    domain = validate_domain_whitelist(url)
-
-    supported, plugin = validate_url(domain)
+    domain, plugin = allowed_source(url)
+    check_rate_limit(client_ip)
 
     logger.info(
         "URL validated",
-        extra={
-            "client_ip": client_ip,
-            "domain": domain,
-            "supported": supported,
-            "status_code": 200,
-        },
+        extra={"client_ip": client_ip, "domain": domain, "status_code": 200},
     )
 
-    return ValidationResult(supported=supported, domain=domain, plugin=plugin)
+    return ValidationResult(supported=True, domain=domain, plugin=plugin)
 
 
 @app.post("/download", response_model=None)
-async def download_endpoint(
+def download_endpoint(
     request: DownloadRequest, req: Request
 ) -> DownloadPreview | Response:
     """
@@ -141,9 +128,8 @@ async def download_endpoint(
     if not url:
         raise HTTPException(422, "URL required")
 
-    domain = validate_domain_whitelist(url)
-
-    await check_rate_limit(client_ip)
+    domain, _ = allowed_source(url)
+    check_rate_limit(client_ip)
 
     logger.info("Download request", extra={"client_ip": client_ip, "domain": domain})
 
