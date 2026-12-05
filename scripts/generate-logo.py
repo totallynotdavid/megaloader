@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the project logo to apps/docs/megaloader/public/logo.svg."""
+"""Write the project logo, its dark variant, and the favicon to the docs site."""
 
 import math
 import pathlib
@@ -18,8 +18,12 @@ CONFIG = {
     "fade_start": -0.2,             # Start position for particle fade (can be negative)
     "jitter_amount": 0.04,          # Random noise amplitude for organic look
     "fill_color": "#1a1a1a",
+    "dark_fill_color": "#dfdfd6",   # VitePress dark-theme text colour
+    "seed": 1,                      # Fixed so a rerun reproduces the committed files
 }
 # fmt: on
+
+PUBLIC_DIR = pathlib.Path("apps/docs/megaloader/public")
 
 
 def point_in_polygon(x, y, polygon):
@@ -77,7 +81,8 @@ def get_cube_faces(cx, cy, vertices):
     return top_face, left_face, right_face
 
 
-def generate_logo():
+def generate_cells():
+    """Return the (column, row) grid cells the dissolving cube fills."""
     rw = math.ceil(CONFIG["width"] / CONFIG["pixel_size"])
     rh = math.ceil(CONFIG["height"] / CONFIG["pixel_size"])
     r_radius = CONFIG["radius"] / CONFIG["pixel_size"]
@@ -92,7 +97,7 @@ def generate_logo():
     top_y = cy - r_radius
     shape_height = (cy + r_radius) - top_y
 
-    rects = []
+    cells = set()
 
     for y in range(rh):
         for x in range(rw):
@@ -123,18 +128,51 @@ def generate_logo():
                     density = fade ** CONFIG["dissolve_power"]
 
                 if random.random() < density:
-                    rects.append(
-                        f'<rect x="{x * CONFIG["pixel_size"]}" y="{y * CONFIG["pixel_size"]}" width="{CONFIG["pixel_size"]}" height="{CONFIG["pixel_size"]}" fill="{CONFIG["fill_color"]}"/>'
-                    )
+                    cells.add((x, y))
 
-    svg_content = f"""<?xml version="1.0" encoding="UTF-8"?>
-<svg width="{CONFIG["width"]}" height="{CONFIG["height"]}" viewBox="0 0 {CONFIG["width"]} {CONFIG["height"]}" xmlns="http://www.w3.org/2000/svg">
-{chr(10).join(rects)}
-</svg>"""
+    return cells
 
-    pathlib.Path("apps/docs/megaloader/public/logo.svg").write_text(svg_content)
-    print("Logo generated: apps/docs/megaloader/public/logo.svg")
+
+def path_data(cells):
+    """Draw each horizontal run of cells as one rectangle in a single path."""
+    size = CONFIG["pixel_size"]
+    commands = []
+    for x, y in sorted(cells, key=lambda cell: (cell[1], cell[0])):
+        if (x - 1, y) in cells:
+            continue
+        run = 1
+        while (x + run, y) in cells:
+            run += 1
+        commands.append(f"M{x * size} {y * size}h{run * size}v{size}h-{run * size}z")
+    return "".join(commands)
+
+
+def render(path, style):
+    return f"""<svg width="{CONFIG["width"]}" height="{CONFIG["height"]}" viewBox="0 0 {CONFIG["width"]} {CONFIG["height"]}" xmlns="http://www.w3.org/2000/svg">
+<style>{style}</style>
+<path d="{path}"/>
+</svg>
+"""
+
+
+def main():
+    random.seed(CONFIG["seed"])
+    path = path_data(generate_cells())
+    light = f"path{{fill:{CONFIG['fill_color']}}}"
+    dark = f"path{{fill:{CONFIG['dark_fill_color']}}}"
+    # A browser tab follows the system colour scheme, so the favicon switches
+    # with it. The nav logo follows the site's own toggle through the theme's
+    # light and dark logo files instead.
+    files = {
+        "logo.svg": light,
+        "logo-dark.svg": dark,
+        "favicon.svg": f"{light}@media (prefers-color-scheme:dark){{{dark}}}",
+    }
+    for name, style in files.items():
+        target = PUBLIC_DIR / name
+        target.write_text(render(path, style))
+        print(f"Wrote {target}")
 
 
 if __name__ == "__main__":
-    generate_logo()
+    main()
